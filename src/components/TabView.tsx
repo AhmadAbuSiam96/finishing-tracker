@@ -1,0 +1,83 @@
+import type { CSSProperties } from 'react';
+import { useStore } from '../store';
+import { formatMoney, tabTotal } from '../calculations';
+
+interface Props {
+  tabId: string;
+}
+
+export function TabView({ tabId }: Props) {
+  const data = useStore((s) => s.data);
+  const addItem = useStore((s) => s.addItem);
+  const updateItem = useStore((s) => s.updateItem);
+  const deleteItem = useStore((s) => s.deleteItem);
+  const tab = data.tabs.find((t) => t.id === tabId);
+
+  if (!tab) return <div className="panel">التبويب غير موجود.</div>;
+  const items = data.items
+    .filter((i) => i.tabId === tab.id)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+
+  return (
+    <section className="tabview" style={{ '--tab-color': tab.color } as CSSProperties}>
+      <div className="tab-total">
+        <div>
+          <span className="tab-title">{tab.icon} {tab.name}</span>
+          <span className="muted"> {items.length} عنصر</span>
+        </div>
+        <strong>{formatMoney(tabTotal(data.items, tab.id), data.settings.currency)}</strong>
+      </div>
+
+      <div className="items">
+        <div className="item-head">
+          <span>{tab.fieldLabels.date}</span>
+          <span>{tab.fieldLabels.cost}</span>
+          <span>{tab.fieldLabels.note}</span>
+          {tab.extraFields.map((f) => <span key={f.id}>{f.name}</span>)}
+          <span />
+        </div>
+        {items.length === 0 && <p className="empty">لا توجد عناصر بعد — اضغط «إضافة عنصر».</p>}
+        {items.map((item) => (
+          <div className="item-row" key={item.id}>
+            <input
+              type="date"
+              aria-label={tab.fieldLabels.date}
+              value={item.date}
+              onChange={(e) => updateItem(item.id, { date: e.target.value })}
+            />
+            <input
+              type="number"
+              inputMode="decimal"
+              step="0.01"
+              min="0"
+              aria-label={tab.fieldLabels.cost}
+              value={item.cost}
+              onChange={(e) => updateItem(item.id, { cost: Number(e.target.value) || 0 })}
+            />
+            <input
+              type="text"
+              aria-label={tab.fieldLabels.note}
+              placeholder="ملاحظة..."
+              value={item.note}
+              onChange={(e) => updateItem(item.id, { note: e.target.value })}
+            />
+            {tab.extraFields.map((f) => (
+              <input
+                key={f.id}
+                type="text"
+                aria-label={f.name}
+                placeholder={f.name}
+                value={item.extras[f.id] || ''}
+                onChange={(e) => updateItem(item.id, { extras: { ...item.extras, [f.id]: e.target.value } })}
+              />
+            ))}
+            <button className="icon-btn danger" title="حذف العنصر" onClick={() => {
+              if (window.confirm('حذف هذا العنصر؟')) deleteItem(item.id);
+            }}>🗑</button>
+          </div>
+        ))}
+      </div>
+      <button className="primary wide" onClick={() => addItem(tab.id)}>＋ إضافة عنصر</button>
+    </section>
+  );
+}
