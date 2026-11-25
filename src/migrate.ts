@@ -3,8 +3,8 @@ import type { AppData, Tab } from './types';
 
 /**
  * Version 1 had six generic normal tabs. Version 2 has the fixed list the user
- * asked for. Old tabs are renamed/merged in place so their items are preserved,
- * and any user-created tabs are kept rather than deleted.
+ * asked for. Version 3 removes the redundant «مدفوعات علي» tab.
+ * Old items are always kept; user-created tabs are never deleted.
  */
 const LEGACY_TO_NEW: Record<string, string> = {
   tab_plaster: 'tab_plaster', // القصارة
@@ -15,9 +15,7 @@ const LEGACY_TO_NEW: Record<string, string> = {
   tab_marble: 'tab_other', // أخرى (merged with جبس بورد)
 };
 
-export function migrateData(data: AppData): AppData {
-  if (data.version >= 2) return data;
-
+function migrateV1toV2(data: AppData): AppData {
   const fresh = defaultData();
   const canonical = fresh.tabs.filter((t) => t.kind === 'normal');
   const ali = data.tabs.filter((t) => t.kind !== 'normal');
@@ -55,4 +53,29 @@ export function migrateData(data: AppData): AppData {
   });
 
   return { ...data, version: 2, tabs, items };
+}
+
+/** Move any old Ali-payout items into «أخرى» instead of dropping them. */
+function migrateV2toV3(data: AppData): AppData {
+  const payoutIds = new Set(data.tabs.filter((t) => t.kind === 'aliPayouts').map((t) => t.id));
+  let tabs = data.tabs.filter((t) => !payoutIds.has(t.id));
+  const items = data.items.map((item) => {
+    if (!payoutIds.has(item.tabId)) return item;
+    const note = item.note ? `${item.note} (من مدفوعات علي)` : 'من مدفوعات علي';
+    return { ...item, tabId: 'tab_other', note };
+  });
+
+  if (items.some((item, i) => item !== data.items[i]) && !tabs.some((t) => t.id === 'tab_other')) {
+    const other = defaultData().tabs.find((t) => t.id === 'tab_other');
+    if (other) tabs = [...tabs, { ...other, order: tabs.length }];
+  }
+
+  return { ...data, version: 3, tabs: tabs.map((t, i) => ({ ...t, order: i })), items };
+}
+
+export function migrateData(data: AppData): AppData {
+  let current = data;
+  if (current.version < 2) current = migrateV1toV2(current);
+  if (current.version < 3) current = migrateV2toV3(current);
+  return current;
 }

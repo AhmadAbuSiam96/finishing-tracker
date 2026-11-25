@@ -22,11 +22,6 @@ export function aliSentTotal(data: AppData): number {
   return data.items.reduce((s, i) => (ids.has(i.tabId) ? s + (Number(i.cost) || 0) : s), 0);
 }
 
-export function aliPayoutsTotal(data: AppData): number {
-  const ids = new Set(data.tabs.filter((t) => t.kind === 'aliPayouts').map((t) => t.id));
-  return data.items.reduce((s, i) => (ids.has(i.tabId) ? s + (Number(i.cost) || 0) : s), 0);
-}
-
 /** Sent to Ali minus the cost of all regular tabs. */
 export function aliBalance(data: AppData): number {
   return aliSentTotal(data) - regularCost(data);

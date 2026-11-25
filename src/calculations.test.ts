@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultData, uid } from './defaults';
 import {
-  aliBalance, aliPayoutsTotal, aliSentTotal, formatDate, formatMoney,
+  aliBalance, aliSentTotal, formatDate, formatMoney,
   grandTotal, overviewRows, recentActivity, regularCost, tabTotal,
 } from './calculations';
 import type { AppData, Item } from './types';
@@ -16,7 +16,6 @@ function fixture(): AppData {
   data.items = [
     item('ali_sent', 1000),
     item('ali_sent', 500),
-    item('ali_paid', 300),
     item('tab_plaster', 700),
     item('tab_tiles', 200),
   ];
@@ -38,9 +37,8 @@ describe('calculations', () => {
     const d = fixture();
     expect(regularCost(d)).toBe(900);
     expect(aliSentTotal(d)).toBe(1500);
-    expect(aliPayoutsTotal(d)).toBe(300);
     expect(aliBalance(d)).toBe(600);
-    expect(grandTotal(d)).toBe(2700);
+    expect(grandTotal(d)).toBe(2400);
   });
 
   it('builds overview rows for every tab', () => {

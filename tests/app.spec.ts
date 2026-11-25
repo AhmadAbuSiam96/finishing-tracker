@@ -116,7 +116,9 @@ test('shows the requested default tab list', async ({ page }) => {
     'المنيوم المطابخ', 'الأبواب', 'أخرى',
   ];
   for (const name of names) await expect(page.locator('.tabbar')).toContainText(name);
-  await expect(page.locator('.tab-chip')).toHaveCount(names.length + 4);
+  await expect(page.locator('.tabbar')).not.toContainText('مدفوعات علي');
+  await expect(page.locator('.tab-chip')).toHaveCount(names.length + 3);
+  await expect(page.locator('.card')).toHaveCount(4);
 });
 
 test('small phone layout has no page-level horizontal overflow', async ({ page }) => {

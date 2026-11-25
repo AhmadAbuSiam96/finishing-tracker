@@ -1,3 +1,4 @@
+/** `aliPayouts` is legacy-only: kept so old backups can be migrated. */
 export type TabKind = 'normal' | 'aliSent' | 'aliPayouts';
 
 export interface ExtraField {

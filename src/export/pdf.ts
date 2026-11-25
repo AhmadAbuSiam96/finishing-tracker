@@ -1,7 +1,7 @@
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import type { AppData } from '../types';
-import { aliBalance, aliPayoutsTotal, aliSentTotal, formatDate, grandTotal, overviewRows, regularCost, sortedTabs, tabTotal } from '../calculations';
+import { aliBalance, aliSentTotal, formatDate, grandTotal, overviewRows, regularCost, sortedTabs, tabTotal } from '../calculations';
 import { downloadBlob, stamp } from './download';
 
 function esc(value: unknown): string {
@@ -32,7 +32,6 @@ function reportHtml(data: AppData): string {
   parts.push(table(['البند', 'القيمة'], [
     ['إجمالي تكاليف التشطيب', regularCost(data)],
     ['المبلغ المرسل لعلي', aliSentTotal(data)],
-    ['مدفوعات علي', aliPayoutsTotal(data)],
     ['رصيد علي (المرسل - التكاليف)', aliBalance(data)],
     ['الإجمالي العام', grandTotal(data)],
   ]));

@@ -61,17 +61,16 @@ function legacyData(): AppData {
 describe('tab list and migration', () => {
   it('uses the requested tabs in order', () => {
     const data = defaultData();
-    expect(data.version).toBe(2);
+    expect(data.version).toBe(3);
     expect(data.tabs.filter((t) => t.kind === 'normal').map((t) => t.name)).toEqual(EXPECTED_TABS);
     expect(data.tabs.filter((t) => t.kind !== 'normal').map((t) => t.name)).toEqual([
       'المبلغ المرسل لعلي',
-      'مدفوعات علي',
     ]);
   });
 
   it('migrates old tabs without losing items or custom tabs', () => {
     const migrated = migrateData(legacyData());
-    expect(migrated.version).toBe(2);
+    expect(migrated.version).toBe(3);
     expect(migrated.items).toHaveLength(8);
     expect(migrated.tabs.filter((t) => t.kind === 'normal').slice(0, 11).map((t) => t.name)).toEqual(EXPECTED_TABS);
     expect(new Set(migrated.tabs.map((t) => t.id)).size).toBe(migrated.tabs.length);
@@ -85,6 +84,25 @@ describe('tab list and migration', () => {
     expect(count('custom_1')).toBe(1);
     expect(count('ali_sent')).toBe(1);
     expect(migrated.tabs.find((t) => t.id === 'custom_1')?.name).toBe('تبويبي الخاص');
+    expect(migrated.tabs.map((t) => t.order)).toEqual(migrated.tabs.map((_, i) => i));
+  });
+
+  it('removes Ali payouts but keeps their items', () => {
+    const data = defaultData();
+    data.version = 2;
+    data.tabs.push({ ...data.tabs[0], id: 'ali_paid', name: 'مدفوعات علي', kind: 'aliPayouts', order: 99 });
+    data.items.push({
+      id: 'paid1', tabId: 'ali_paid', date: '2026-11-25', cost: 45,
+      note: 'دفعة', extras: {}, createdAt: '', updatedAt: '',
+    });
+
+    const migrated = migrateData(data);
+    expect(migrated.version).toBe(3);
+    expect(migrated.tabs.some((t) => t.id === 'ali_paid' || t.kind === 'aliPayouts')).toBe(false);
+    expect(migrated.items).toHaveLength(data.items.length);
+    const moved = migrated.items.find((i) => i.id === 'paid1');
+    expect(moved?.tabId).toBe('tab_other');
+    expect(moved?.note).toContain('مدفوعات علي');
     expect(migrated.tabs.map((t) => t.order)).toEqual(migrated.tabs.map((_, i) => i));
   });
 

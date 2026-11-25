@@ -1,6 +1,6 @@
 import type { AppData } from '../types';
 import {
-  aliBalance, aliPayoutsTotal, aliSentTotal, formatDate, formatMoney,
+  aliBalance, aliSentTotal, formatDate, formatMoney,
   grandTotal, overviewRows, recentActivity, regularCost,
 } from '../calculations';
 import { useStore } from '../store';
@@ -34,11 +34,6 @@ export function Overview({ onOpenTab }: Props) {
           <span className="card-label">المبلغ المرسل لعلي</span>
           <strong>{formatMoney(aliSentTotal(data), currency)}</strong>
           <small>من تبويب «المبلغ المرسل لعلي»</small>
-        </div>
-        <div className="card">
-          <span className="card-label">مدفوعات علي</span>
-          <strong>{formatMoney(aliPayoutsTotal(data), currency)}</strong>
-          <small>للمعرفة فقط، لا تُطرح من الرصيد</small>
         </div>
         <div className="card">
           <span className="card-label">الإجمالي العام</span>

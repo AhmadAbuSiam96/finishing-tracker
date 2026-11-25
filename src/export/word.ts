@@ -1,6 +1,6 @@
 import { AlignmentType, Document, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from 'docx';
 import type { AppData } from '../types';
-import { aliBalance, aliPayoutsTotal, aliSentTotal, formatDate, grandTotal, overviewRows, regularCost, sortedTabs, tabTotal } from '../calculations';
+import { aliBalance, aliSentTotal, formatDate, grandTotal, overviewRows, regularCost, sortedTabs, tabTotal } from '../calculations';
 import { downloadBlob, stamp } from './download';
 
 function p(text: string, bold = false, size = 22): Paragraph {
@@ -32,7 +32,6 @@ export async function exportWord(data: AppData): Promise<void> {
     ['البند', 'القيمة'],
     ['إجمالي تكاليف التشطيب', String(regularCost(data))],
     ['المبلغ المرسل لعلي', String(aliSentTotal(data))],
-    ['مدفوعات علي', String(aliPayoutsTotal(data))],
     ['رصيد علي (المرسل - التكاليف)', String(aliBalance(data))],
     ['الإجمالي العام', String(grandTotal(data))],
   ]));

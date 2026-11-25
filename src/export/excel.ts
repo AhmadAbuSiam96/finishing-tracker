@@ -1,6 +1,6 @@
 import * as XLSX from 'xlsx';
 import type { AppData } from '../types';
-import { aliBalance, aliPayoutsTotal, aliSentTotal, formatDate, grandTotal, overviewRows, regularCost, sortedTabs, tabTotal } from '../calculations';
+import { aliBalance, aliSentTotal, formatDate, grandTotal, overviewRows, regularCost, sortedTabs, tabTotal } from '../calculations';
 import { stamp } from './download';
 
 function safeSheetName(name: string, used: Set<string>): string {
@@ -25,14 +25,13 @@ export function exportExcel(data: AppData): void {
     [],
     ['إجمالي تكاليف التشطيب', regularCost(data)],
     ['المبلغ المرسل لعلي', aliSentTotal(data)],
-    ['مدفوعات علي', aliPayoutsTotal(data)],
     ['رصيد علي (المرسل - التكاليف)', aliBalance(data)],
     ['الإجمالي العام لكل التبويبات', grandTotal(data)],
     [],
     ['التبويب', 'عدد العناصر', 'المجموع', 'النوع'],
   ];
   for (const row of overviewRows(data)) {
-    overview.push([row.name, row.count, row.total, row.kind === 'aliSent' ? 'مرسل لعلي' : row.kind === 'aliPayouts' ? 'مدفوعات علي' : 'عادي']);
+    overview.push([row.name, row.count, row.total, row.kind === 'aliSent' ? 'مرسل لعلي' : 'عادي']);
   }
   const overviewSheet = XLSX.utils.aoa_to_sheet(overview);
   overviewSheet['!cols'] = [{ wch: 34 }, { wch: 16 }, { wch: 18 }, { wch: 18 }];

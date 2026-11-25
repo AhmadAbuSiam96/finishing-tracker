@@ -134,13 +134,12 @@ function sendReport(data, change, backupUrl) {
   var items = data.items || [];
   var regular = sumFor(tabs, items, 'normal');
   var sent = sumFor(tabs, items, 'aliSent');
-  var paid = sumFor(tabs, items, 'aliPayouts');
   var balance = sent - regular;
   var time = new Date().toLocaleString('ar-JO');
 
   var plain = 'تقرير متتبع تكاليف التشطيب\nالوقت: ' + time + '\n';
   plain += 'إجمالي التكاليف: ' + money(regular) + '\nالمرسل لعلي: ' + money(sent) + '\n';
-  plain += 'مدفوعات علي: ' + money(paid) + '\nرصيد علي: ' + money(balance) + '\n';
+  plain += 'رصيد علي: ' + money(balance) + '\n';
   plain += 'آخر تغيير: ' + ((change && change.summary) || '—') + '\n';
 
   var html = '<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;color:#0f172a">';
@@ -149,7 +148,6 @@ function sendReport(data, change, backupUrl) {
   html += '<tr><th>البند</th><th>القيمة</th></tr>';
   html += '<tr><td>إجمالي التكاليف</td><td>' + money(regular) + '</td></tr>';
   html += '<tr><td>المرسل لعلي</td><td>' + money(sent) + '</td></tr>';
-  html += '<tr><td>مدفوعات علي</td><td>' + money(paid) + '</td></tr>';
   html += '<tr><td>رصيد علي</td><td>' + money(balance) + '</td></tr>';
   html += '<tr><td>آخر تغيير</td><td>' + esc(change && change.summary) + '</td></tr>';
   html += '</table>';
