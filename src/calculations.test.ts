@@ -33,7 +33,7 @@ describe('calculations', () => {
     expect(tabTotal(d.items, 'tab_tiles')).toBe(200);
   });
 
-  it('separates regular costs, Ali ledgers and balance', () => {
+  it('separates regular costs, contractor ledger and balance', () => {
     const d = fixture();
     expect(regularCost(d)).toBe(900);
     expect(aliSentTotal(d)).toBe(1500);

@@ -21,9 +21,9 @@ export function Overview({ onOpenTab }: Props) {
     <section className="overview">
       <div className="cards">
         <div className="card balance" data-negative={balance < 0}>
-          <span className="card-label">رصيد علي (المرسل − التكاليف)</span>
+          <span className="card-label">رصيد المتعهد (المرسل − التكاليف)</span>
           <strong>{formatMoney(balance, currency)}</strong>
-          <small>{balance >= 0 ? 'كاش متبقٍ مع علي' : 'علي صرف من جيبه'}</small>
+          <small>{balance >= 0 ? 'كاش متبقٍ مع المتعهد' : 'المتعهد صرف من جيبه'}</small>
         </div>
         <div className="card">
           <span className="card-label">إجمالي تكاليف التشطيب</span>
@@ -31,9 +31,9 @@ export function Overview({ onOpenTab }: Props) {
           <small>كل التبويبات العادية</small>
         </div>
         <div className="card">
-          <span className="card-label">المبلغ المرسل لعلي</span>
+          <span className="card-label">المبلغ المرسل للمتعهد</span>
           <strong>{formatMoney(aliSentTotal(data), currency)}</strong>
-          <small>من تبويب «المبلغ المرسل لعلي»</small>
+          <small>من تبويب «المبلغ المرسل للمتعهد»</small>
         </div>
         <div className="card">
           <span className="card-label">الإجمالي العام</span>

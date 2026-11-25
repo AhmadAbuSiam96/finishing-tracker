@@ -15,12 +15,12 @@ function fixture(): AppData {
 }
 
 describe('SMTP report', () => {
-  it('builds a report without the removed Ali payouts', () => {
+  it('builds a report without the removed contractor payouts', () => {
     const report = buildReport(fixture(), null);
     expect(report.text).toContain('400.00 د.أ');
     expect(report.text).toContain('1,000.00 د.أ');
     expect(report.text).toContain('600.00 د.أ');
-    expect(report.text).not.toContain('مدفوعات علي');
+    expect(report.text).not.toContain('مدفوعات المتعهد');
     expect(report.html).toContain('بناء العظم');
     expect(report.html).toContain('النسخة الاحتياطية محفوظة محلياً');
   });

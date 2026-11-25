@@ -26,8 +26,8 @@ export function buildReport(data: AppData, change: ChangeLog | null) {
     'تقرير متتبع تكاليف التشطيب',
     `الوقت: ${time}`,
     `إجمالي التكاليف: ${money(regular)}`,
-    `المرسل لعلي: ${money(sent)}`,
-    `رصيد علي: ${money(balance)}`,
+    `المرسل للمتعهد: ${money(sent)}`,
+    `رصيد المتعهد: ${money(balance)}`,
     `آخر تغيير: ${lastChange}`,
     'النسخة الاحتياطية محفوظة محلياً في هذا المتصفح.',
   ].join('\n');
@@ -37,8 +37,8 @@ export function buildReport(data: AppData, change: ChangeLog | null) {
   html += '<table border="1" cellpadding="5" style="border-collapse:collapse">';
   html += '<tr><th>البند</th><th>القيمة</th></tr>';
   html += `<tr><td>إجمالي التكاليف</td><td>${escapeHtml(money(regular))}</td></tr>`;
-  html += `<tr><td>المرسل لعلي</td><td>${escapeHtml(money(sent))}</td></tr>`;
-  html += `<tr><td>رصيد علي</td><td>${escapeHtml(money(balance))}</td></tr>`;
+  html += `<tr><td>المرسل للمتعهد</td><td>${escapeHtml(money(sent))}</td></tr>`;
+  html += `<tr><td>رصيد المتعهد</td><td>${escapeHtml(money(balance))}</td></tr>`;
   html += `<tr><td>آخر تغيير</td><td>${escapeHtml(lastChange)}</td></tr>`;
   html += '</table>';
 

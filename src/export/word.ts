@@ -31,8 +31,8 @@ export async function exportWord(data: AppData): Promise<void> {
   children.push(table([
     ['البند', 'القيمة'],
     ['إجمالي تكاليف التشطيب', String(regularCost(data))],
-    ['المبلغ المرسل لعلي', String(aliSentTotal(data))],
-    ['رصيد علي (المرسل - التكاليف)', String(aliBalance(data))],
+    ['المبلغ المرسل للمتعهد', String(aliSentTotal(data))],
+    ['رصيد المتعهد (المرسل - التكاليف)', String(aliBalance(data))],
     ['الإجمالي العام', String(grandTotal(data))],
   ]));
   children.push(p(' '));

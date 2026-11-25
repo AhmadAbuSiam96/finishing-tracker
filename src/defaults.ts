@@ -32,7 +32,7 @@ function tab(id: string, name: string, color: string, icon: string, order: numbe
 
 export function defaultData(): AppData {
   return {
-    version: 3,
+    version: 4,
     settings: {
       pinHash: '',
       salt: '',
@@ -43,7 +43,7 @@ export function defaultData(): AppData {
       emailCap: true,
     },
     tabs: [
-      tab('ali_sent', 'المبلغ المرسل لعلي', '#3f7d74', '↗️', 0, 'aliSent'),
+      tab('ali_sent', 'المبلغ المرسل للمتعهد', '#3f7d74', '↗️', 0, 'aliSent'),
       tab('tab_foundation', 'بناء العظم', '#8a6f5c', '🏗️', 1, 'normal'),
       tab('tab_plaster', 'القصارة', '#5b7fa6', '🎨', 2, 'normal'),
       tab('tab_tiles', 'البلاط الداخلي', '#4b8a8a', '🧱', 3, 'normal'),

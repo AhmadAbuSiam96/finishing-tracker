@@ -108,7 +108,10 @@ test('shows the requested default tab list', async ({ page }) => {
     'المنيوم المطابخ', 'الأبواب', 'أخرى',
   ];
   for (const name of names) await expect(page.locator('.tabbar')).toContainText(name);
-  await expect(page.locator('.tabbar')).not.toContainText('مدفوعات علي');
+  await expect(page.locator('.tabbar')).toContainText('المبلغ المرسل للمتعهد');
+  await expect(page.locator('.tabbar')).not.toContainText('المبلغ المرسل لعلي');
+  await expect(page.locator('.tabbar')).not.toContainText('مدفوعات المتعهد');
+  await expect(page.locator('.card').first()).toContainText('رصيد المتعهد');
   await expect(page.locator('.tab-chip')).toHaveCount(names.length + 3);
   await expect(page.locator('.card')).toHaveCount(4);
 });

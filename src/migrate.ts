@@ -3,7 +3,8 @@ import type { AppData, Tab } from './types';
 
 /**
  * Version 1 had six generic normal tabs. Version 2 has the fixed list the user
- * asked for. Version 3 removes the redundant «مدفوعات علي» tab.
+ * asked for. Version 3 removes the redundant «مدفوعات علي» tab. Version 4
+ * renames the visible «علي» labels to «المتعهد» without changing tab IDs.
  * Old items are always kept; user-created tabs are never deleted.
  */
 const LEGACY_TO_NEW: Record<string, string> = {
@@ -61,7 +62,7 @@ function migrateV2toV3(data: AppData): AppData {
   let tabs = data.tabs.filter((t) => !payoutIds.has(t.id));
   const items = data.items.map((item) => {
     if (!payoutIds.has(item.tabId)) return item;
-    const note = item.note ? `${item.note} (من مدفوعات علي)` : 'من مدفوعات علي';
+    const note = item.note ? `${item.note} (من مدفوعات المتعهد)` : 'من مدفوعات المتعهد';
     return { ...item, tabId: 'tab_other', note };
   });
 
@@ -73,9 +74,45 @@ function migrateV2toV3(data: AppData): AppData {
   return { ...data, version: 3, tabs: tabs.map((t, i) => ({ ...t, order: i })), items };
 }
 
+/** Rename only the fixed ledger tab; custom names are left untouched. */
+function migrateV3toV4(data: AppData): AppData {
+  const OLD_NAME = 'المبلغ المرسل لعلي';
+  const NEW_NAME = 'المبلغ المرسل للمتعهد';
+  const tabs = data.tabs.map((t) => {
+    if (t.kind === 'aliSent' && t.name === OLD_NAME) return { ...t, name: NEW_NAME };
+    return t;
+  });
+  const swap = (text: string, from: string, to: string) => text.split(from).join(to);
+  const items = data.items.map((item) => {
+    if (!item.note.includes('مدفوعات علي')) return item;
+    return { ...item, note: swap(item.note, 'مدفوعات علي', 'مدفوعات المتعهد') };
+  });
+  const changeLog = data.changeLog.map((log) => {
+    if (!log.summary.includes('علي')) return log;
+    return {
+      ...log,
+      summary: swap(
+        swap(
+          swap(
+            swap(
+              swap(log.summary, 'المبلغ المرسل لعلي', NEW_NAME),
+              'رصيد علي', 'رصيد المتعهد',
+            ),
+            'مدفوعات علي', 'مدفوعات المتعهد',
+          ),
+          'مع علي', 'مع المتعهد',
+        ),
+        'لعلي', 'للمتعهد',
+      ),
+    };
+  });
+  return { ...data, version: 4, tabs, items, changeLog };
+}
+
 export function migrateData(data: AppData): AppData {
   let current = data;
   if (current.version < 2) current = migrateV1toV2(current);
   if (current.version < 3) current = migrateV2toV3(current);
+  if (current.version < 4) current = migrateV3toV4(current);
   return current;
 }

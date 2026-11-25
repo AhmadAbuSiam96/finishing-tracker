@@ -31,8 +31,8 @@ function reportHtml(data: AppData): string {
   parts.push('<h2 style="font-size:16px;margin:10px 0;">الملخص</h2>');
   parts.push(table(['البند', 'القيمة'], [
     ['إجمالي تكاليف التشطيب', regularCost(data)],
-    ['المبلغ المرسل لعلي', aliSentTotal(data)],
-    ['رصيد علي (المرسل - التكاليف)', aliBalance(data)],
+    ['المبلغ المرسل للمتعهد', aliSentTotal(data)],
+    ['رصيد المتعهد (المرسل - التكاليف)', aliBalance(data)],
     ['الإجمالي العام', grandTotal(data)],
   ]));
   parts.push('<h2 style="font-size:16px;margin:10px 0;">التبويبات</h2>');

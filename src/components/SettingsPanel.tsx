@@ -61,7 +61,7 @@ export function SettingsPanel({ onClose }: Props) {
 
         <section className="settings-section">
           <h3>التبويبات</h3>
-          <p className="muted"> غيّر الاسم واللون والأيقونة وأسماء الأعمدة لكل تبويب على حدة. التبويبات الخاصة بعلي لا تُحذف.</p>
+          <p className="muted"> غيّر الاسم واللون والأيقونة وأسماء الأعمدة لكل تبويب على حدة. التبويبات الخاصة بالمتعهد لا تُحذف.</p>
           {sortedTabs(data).map((tab) => (
             <details className="tab-settings" key={tab.id}>
               <summary><span className="dot-color" style={{ background: tab.color }} /> {tab.icon} {tab.name}</summary>

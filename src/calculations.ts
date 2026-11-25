@@ -22,7 +22,7 @@ export function aliSentTotal(data: AppData): number {
   return data.items.reduce((s, i) => (ids.has(i.tabId) ? s + (Number(i.cost) || 0) : s), 0);
 }
 
-/** Sent to Ali minus the cost of all regular tabs. */
+/** Sent to the contractor minus the cost of all regular tabs. */
 export function aliBalance(data: AppData): number {
   return aliSentTotal(data) - regularCost(data);
 }

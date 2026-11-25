@@ -24,14 +24,14 @@ export function exportExcel(data: AppData): void {
     ['تاريخ التصدير', formatDate(new Date().toISOString().slice(0, 10))],
     [],
     ['إجمالي تكاليف التشطيب', regularCost(data)],
-    ['المبلغ المرسل لعلي', aliSentTotal(data)],
-    ['رصيد علي (المرسل - التكاليف)', aliBalance(data)],
+    ['المبلغ المرسل للمتعهد', aliSentTotal(data)],
+    ['رصيد المتعهد (المرسل - التكاليف)', aliBalance(data)],
     ['الإجمالي العام لكل التبويبات', grandTotal(data)],
     [],
     ['التبويب', 'عدد العناصر', 'المجموع', 'النوع'],
   ];
   for (const row of overviewRows(data)) {
-    overview.push([row.name, row.count, row.total, row.kind === 'aliSent' ? 'مرسل لعلي' : 'عادي']);
+    overview.push([row.name, row.count, row.total, row.kind === 'aliSent' ? 'مرسل للمتعهد' : 'عادي']);
   }
   const overviewSheet = XLSX.utils.aoa_to_sheet(overview);
   overviewSheet['!cols'] = [{ wch: 34 }, { wch: 16 }, { wch: 18 }, { wch: 18 }];
