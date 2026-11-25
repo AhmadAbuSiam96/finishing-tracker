@@ -8,3 +8,6 @@ test-results/
 *.log
 *.tsbuildinfo
 .DS_Store
+
+# Local Netlify folder
+.netlify
