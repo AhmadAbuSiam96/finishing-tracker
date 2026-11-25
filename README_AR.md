@@ -1,6 +1,6 @@
 # متتبع تكاليف التشطيب — personal tool على Netlify
 
-تطبيق عربي RTL لإدارة تكاليف التشطيب. البيانات تُحفظ محلياً في المتصفح، وتُنسخ تلقائياً إلى Google Drive، ويُرسل تقرير إلى بريدك **مباشرة من المتصفح عبر Google APIs** — بدون Google Apps Script وبدون Netlify Functions.
+تطبيق عربي RTL لإدارة تكاليف التشطيب. البيانات تُحفظ محلياً في المتصفح، والنسخ الاحتياطية تُحفظ محلياً ويمكن تنزيلها، ويُرسل التقرير تلقائياً عبر **Gmail SMTP بكلمة مرور التطبيق** — **بدون أي تسجيل دخول داخل التطبيق**.
 
 ## الميزات
 - تبويب **الملخص**: رصيد علي = المرسل لعلي − تكاليف التبويبات العادية، وإجماليات كل تبويب، وآخر النشاطات.
@@ -9,8 +9,8 @@
 - تبويبات حرة: تضيف/تسمّي/تلوّن/ترتّب/تحذف. تبويب «المبلغ المرسل لعلي» لا يُحذف.
 - كل عنصر: تاريخ + مبلغ + ملاحظة + حقول نصية إضافية اختيارية لكل تبويب، مع أسماء أعمدة قابلة للتعديل.
 - رمز PIN محلي لحماية فتح التطبيق.
-- نسخة احتياطية JSON جديدة في `Finishing Tracker Backups` على Drive بعد كل تغيير (بعد توقف الإدخال ~١٢ ثانية)، مع زر استعادة.
-- إيميل بالملخص وكل الصفوف وآخر تغيير إلى `ahmad.abu.siam.pro@gmail.com`.
+- نسخة احتياطية JSON محلية بعد كل تغيير (بعد توقف الإدخال ~١٢ ثانية)، مع زر «استعادة» و«تنزيل».
+- إيميل بالملخص وكل الصفوف وآخر تغيير إلى `ahmad.abu.siam.pro@gmail.com` عبر خادم صغير، بدون Google Drive وبدون OAuth.
 - تصدير PDF و Excel و Word، وتصميم متجاوب حتى ٣٢٠px.
 
 ## تشغيل محلي
@@ -18,43 +18,35 @@
 npm install
 npm run dev
 ```
-بدون Google OAuth Client ID يعمل التطبيق في **وضع تجريبي محلي**:
-- النسخ تُحفظ في `localStorage`، وزر «استعادة» يعرضها.
-- الإيميل يُسجّل في console فقط إلى `ahmad.abu.siam.pro@gmail.com`.
-- لا يظهر زر Google في الشريط العلوي.
 
-## إعداد Google (مرة واحدة، بدون Apps Script)
-افتح هذه الروابط بالترتيب، وابقَ على نفس المشروع في الشريط العلوي:
+افتح `http://localhost:5173`، أنشئ PIN، ثم ابدأ بإضافة المصروفات. لا يوجد زر Google.
 
-1. أنشئ مشروعاً: https://console.cloud.google.com/projectcreate
-2. فعّل الواجهتين:
-   - Drive: https://console.cloud.google.com/apis/library/drive.googleapis.com
-   - Gmail: https://console.cloud.google.com/apis/library/gmail.googleapis.com
-3. شاشة الموافقة: https://console.cloud.google.com/apis/credentials/consent
-   - User Type: **External**
-   - App name: `Finishing Tracker`
-   - User support email / Developer email: بريدك
-   - **Test users**: أضف الحساب الذي ستسجّل به الدخول في التطبيق
-   - في خطوة **Scopes** أضف:
-     - `https://www.googleapis.com/auth/drive.file`
-     - `https://www.googleapis.com/auth/gmail.send`
-4. بيانات الاعتماد: https://console.cloud.google.com/apis/credentials
-   - **+ CREATE CREDENTIALS → OAuth client ID**
-   - Application type: **Web application** (ليس Desktop)
-   - رابط مختصر: https://console.cloud.google.com/apis/credentials/oauthclient
-5. تحت **Authorized JavaScript origins** أضف:
-   - `http://localhost:5173`
-   - `http://localhost:4173`
-   - رابط Netlify النهائي مثل `https://YOUR-SITE.netlify.app`
-6. انسخ **Client ID** (عام، ليس سراً؛ لا تستخدم Client secret) وضعه في أحد مكانين:
-   - الأسهل: الصقه في `HARDCODED_CLIENT_ID` داخل `src/google.ts`، أو
-   - انسخ `.env.example` إلى `.env.local` واكتب `VITE_GOOGLE_CLIENT_ID=...`.
+### تفعيل الإيميل محلياً
+1. فعّل المصادقة الثنائية في حساب Gmail.
+2. افتح https://myaccount.google.com/apppasswords وأنشئ **App password** لتطبيق «Mail».
+3. افتح `server/smtp-config.local.mjs` والصق كلمة المرور في `SMTP_PASS` (الملف مستبعد من Git).
+4. أعد تشغيل `npm run dev` بعد تعديل الملف.
+5. اضغط «💾 مزامنة» في التطبيق. يجب أن تظهر رسالة: `تم الحفظ محلياً وإرسال التقرير إلى البريد`.
 
-بعدها يظهر زر **☁️ Google** أعلى التطبيق. اضغطه مرة واحدة ومنح الصلاحية؛ بعدها تعمل النسخ والإيميل تلقائياً. إذا انتهت صلاحية الجلسة، اضغط الزر مرة أخرى. زر الخروج يمسح الرمز المحلي ويلغي الصلاحية.
+إذا كانت `SMTP_PASS` فارغة، يعمل التطبيق في **وضع تجريبي**: تُحفظ النسخ محلياً ويُسجّل الإيميل في console فقط برسالة `أضف App Password`. لا يُرسل شيء حقيقي في هذه الحالة.
 
-إذا ظهر **Access blocked / 403 access_denied**، فالسبب غالباً أن حسابك ليس في **Test users** في شاشة الموافقة، أو أنك اخترت نوع Client غير **Web application**.
+## النشر على Netlify
+في Netlify، أضف متغيرات البيئة التالية (لا تضعها في المتصفح):
 
-> ملاحظة: `VITE_GOOGLE_CLIENT_ID` يُدمج في الملفات أثناء البناء، لذا على Netlify أضفه كـ **Build environment variable** أو استخدم التثبيت المباشر في `src/google.ts`. لا يوجد client secret في المتصفح.
+```text
+SMTP_USER=ahmad.abu.siam.pro@gmail.com
+SMTP_PASS=YOUR_GMAIL_APP_PASSWORD
+NOTIFY_EMAIL=ahmad.abu.siam.pro@gmail.com
+```
+
+`netlify.toml` يفعّل `netlify/functions/sync.mjs`، وهو يستقبل التقرير من التطبيق ويرسله عبر SMTP. كلمة المرور تبقى على الخادم فقط؛ لا توجد في ملفات `dist/`.
+
+> تنبيه: إذا نشرت الموقع من GitHub، لا ترفع `server/smtp-config.local.mjs`. استخدم متغيرات Netlify بدلاً منه.
+
+## النسخ الاحتياطية
+- بعد كل تغيير تُنشأ نسخة JSON في `localStorage` بهذا المتصفح (آخر ٥٠ نسخة).
+- زر «♻️ استعادة» يعرض النسخ، ويسمح بـ **استعادة** أو **تنزيل** ملف JSON.
+- بما أن Gmail App Password لا يمنح وصولاً إلى Google Drive، فالنسخ ليست على Drive. نزّل نسخة دورياً واحتفظ بها خارج الجهاز.
 
 ## اختبارات
 ```bash
@@ -63,23 +55,22 @@ npm run test:e2e  # متصفح Chromium (قد يحتاج: npx playwright install
 npm run build     # يجب أن ينجح قبل النشر
 ```
 
-## النشر
-- التطبيق الآن **ثابت بالكامل**: انسخ المجلد إلى GitHub واربطه في Netlify، أو نفّذ `npm run build` واسحب `dist/` إلى Netlify.
-- لا حاجة إلى Netlify Functions أو متغيرات `APPS_SCRIPT_URL` / `APPS_SCRIPT_SECRET`.
-- بعد الفتح أول مرة: أنشئ PIN، اضغط زر Google، ثم ابدأ بإضافة المصروفات.
+تعمل اختبارات E2E في وضع محلي بالكامل: لا تسجّل دخولاً ولا ترسل إيميلاً حقيقياً.
 
 ## ملاحظات مهمة
 - البيانات الأساسية في IndexedDB على جهازك/متصفحك. إذا مسحت بيانات المتصفح، استعد آخر نسخة من زر «استعادة».
-- النسخ في Drive خاصة بحساب Google الذي تسجّل الدخول به، والإيميلات تُرسل من نفس الحساب عبر Gmail API.
-- Gmail الشخصي له حد يومي؛ التطبيق يوقف الإيميلات بعد ٢٠ رسالة في اليوم ويبقى الحفظ في Drive يعمل (يمكن تعطيل السقف من الإعدادات على مسؤوليتك).
-- رمز الوصول يُحفظ في `localStorage` على هذا الجهاز فقط؛ زر تسجيل الخروج يمسحه.
+- حد Gmail اليومي: التطبيق يوقف الإيميلات بعد ٢٠ رسالة في اليوم، ويمكن تعطيل السقف من الإعدادات على مسؤوليتك.
+- الإيميل يُرسل من `SMTP_USER` إلى `NOTIFY_EMAIL`؛ كلاهما `ahmad.abu.siam.pro@gmail.com` افتراضياً.
 
 ## هيكل الملفات
-```
-src/google.ts         Drive + Gmail مباشرة + الوضع التجريبي المحلي
-src/sync.ts           جدولة الحفظ وإعادة المحاولة وحالة الشريط
-src/components/       واجهة React (منها GoogleAuthButton)
-tests/                اختبارات Playwright
-netlify.toml          إعدادات بناء ثابتة (بدون functions)
-.env.example         مكان Client ID الاختياري
+```text
+src/report.ts           بناء نص/HTML التقرير
+src/backups.ts          حفظ/قراءة النسخ المحلية
+src/sync.ts             جدولة الحفظ، الإيميل، إعادة المحاولة، حالة الشريط
+src/dev-api.ts         _proxy محلي /api/sync أثناء التطوير
+server/smtp.mjs         إرسال Gmail SMTP مشترك بين التطوير وNetlify
+server/smtp-config.local.mjs  إعداداتك المحلية (gitignored)
+netlify/functions/sync.mjs   دالة Netlify للإيميل
+src/components/         واجهة React
+tests/                  اختبارات Playwright
 ```

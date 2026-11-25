@@ -5,10 +5,9 @@ const LABELS: Record<SyncStatus['state'], string> = {
   idle: 'جاهز',
   saving: 'سيُحفظ بعد قليل',
   'saving-now': 'جاري الحفظ...',
-  saved: 'تم الحفظ في Drive',
+  saved: 'تم الحفظ محلياً',
   error: 'تعذر الإرسال — إعادة المحاولة',
   offline: 'بدون اتصال — محفوظ محلياً',
-  'needs-auth': 'دخول Google مطلوب',
 };
 
 export function SyncBadge() {

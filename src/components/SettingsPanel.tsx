@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../store';
 import { sortedTabs } from '../calculations';
-import { NOTIFY_EMAIL } from '../google';
+import { NOTIFY_EMAIL } from '../report';
 
 interface Props {
   onClose: () => void;
@@ -52,10 +52,10 @@ export function SettingsPanel({ onClose }: Props) {
         </section>
 
         <section className="settings-section">
-          <h3>Google</h3>
+          <h3>الإيميل والنسخ</h3>
           <p className="muted">
-            تُحفظ النسخ في Google Drive ويُرسل التقرير إلى <b>{NOTIFY_EMAIL}</b> مباشرة من المتصفح، بدون Apps Script.
-            استخدم زر «Google» أعلى الشاشة لتسجيل الدخول أو الخروج.
+            يُرسل التقرير إلى <b>{NOTIFY_EMAIL}</b> عبر Gmail SMTP بكلمة مرور التطبيق المُثبّتة، بدون أي تسجيل دخول داخل التطبيق.
+            النسخ الاحتياطية تُحفظ محلياً ويمكن تنزيلها من زر «استعادة».
           </p>
         </section>
 
@@ -101,7 +101,7 @@ export function SettingsPanel({ onClose }: Props) {
             </details>
           ))}
         </section>
-        <p className="foot-note">البيانات محفوظة في هذا المتصفح، وتُنسخ تلقائياً إلى Google Drive بعد كل تغيير (بعد تسجيل الدخول إلى Google).</p>
+        <p className="foot-note">البيانات محفوظة في هذا المتصفح، وتُنشأ نسخة محلية بعد كل تغيير. نزّل النسخة من زر «استعادة» احتفاظاً بها خارج الجهاز.</p>
       </div>
     </div>
   );

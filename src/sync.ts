@@ -1,13 +1,17 @@
-import type { AppData, ChangeLog } from './types';
-import { googleGet, googleList, googleSave, isAuthRequiredError } from './google';
+import type { AppData, ChangeLog, Settings } from './types';
+import { getBackup as readBackup, listBackups as readBackups, saveBackup } from './backups';
+import { buildReport } from './report';
 
 export interface SyncStatus {
-  state: 'idle' | 'saving' | 'saving-now' | 'saved' | 'error' | 'offline' | 'needs-auth';
+  state: 'idle' | 'saving' | 'saving-now' | 'saved' | 'error' | 'offline';
   message?: string;
   at?: string;
 }
 
 const PENDING_KEY = 'ft_pending_change';
+const MAIL_KEY_PREFIX = 'ft_mail_count_';
+const MAX_MAILS_PER_DAY = 20;
+
 let status: SyncStatus = { state: 'idle' };
 const listeners = new Set<(s: SyncStatus) => void>();
 let getData: (() => AppData) | null = null;
@@ -51,6 +55,26 @@ function writePending(change: ChangeLog | null) {
   }
 }
 
+function dayStamp(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+}
+
+function shouldEmail(settings: Settings | undefined): boolean {
+  if (settings?.emailCap === false) return true;
+  const key = `${MAIL_KEY_PREFIX}${dayStamp()}`;
+  let count = 0;
+  try {
+    count = Number(localStorage.getItem(key) || 0);
+    if (count >= MAX_MAILS_PER_DAY) return false;
+    localStorage.setItem(key, String(count + 1));
+  } catch {
+    /* ignore storage errors and still send */
+  }
+  return true;
+}
+
 export function initSync(dataFn: () => AppData, changeFn: () => ChangeLog | null) {
   getData = dataFn;
   getChange = changeFn;
@@ -64,10 +88,21 @@ export function scheduleSync(change: ChangeLog, delay = 12000) {
   writePending(change);
   if (timer) clearTimeout(timer);
   timer = setTimeout(() => void flush(), delay);
-  emit({ state: 'saving', message: 'سيتم الحفظ في Drive وإرسال البريد بعد قليل' });
+  emit({ state: 'saving', message: 'سيتم الحفظ والإرسال بعد قليل' });
 }
 
-/** `now` means the user pressed the sync button, so Google may show a sign-in popup. */
+async function callApi(report: ReturnType<typeof buildReport>): Promise<{ ok?: boolean; mock?: boolean; error?: string }> {
+  const res = await fetch('/api/sync', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ report }),
+  });
+  if (!res.ok) throw new Error(`فشل الاتصال بالخادم (${res.status})`);
+  const json = (await res.json()) as { ok?: boolean; mock?: boolean; error?: string };
+  if (json.ok === false) throw new Error(String(json.error || 'فشل إرسال التقرير'));
+  return json;
+}
+
 export async function flush(now = false): Promise<boolean> {
   if (inFlight || !getData) return false;
   if (navigator.onLine === false) {
@@ -79,26 +114,27 @@ export async function flush(now = false): Promise<boolean> {
     retryTimer = null;
   }
   inFlight = true;
+  const data = getData();
   const currentChange = pending || getChange?.() || null;
   try {
-    const result = await googleSave(getData(), currentChange, now);
+    saveBackup(data);
+    const emailAllowed = shouldEmail(data.settings);
+    let mock = false;
+    if (emailAllowed) {
+      const result = await callApi(buildReport(data, currentChange));
+      mock = Boolean(result.mock);
+    }
     pending = null;
     writePending(null);
     retries = 0;
-    const message = result.mock
-      ? 'تم الحفظ في الوضع التجريبي محلياً — لم يُرسل إلى Google'
-      : result.emailError
-        ? `تم الحفظ في Google Drive؛ تعذر إرسال الإيميل: ${result.emailError}`
-        : result.emailed
-          ? 'تم الحفظ في Google Drive وإرسال التقرير'
-          : 'تم الحفظ في Google Drive — تم تجاوز الإيميل (الحد اليومي)';
+    const message = !emailAllowed
+      ? 'تم الحفظ محلياً — تم تجاوز الإيميل (الحد اليومي)'
+      : mock
+        ? 'تم الحفظ محلياً — الإيميل مُسجّل في console فقط (أضف App Password)'
+        : 'تم الحفظ محلياً وإرسال التقرير إلى البريد';
     emit({ state: 'saved', at: new Date().toISOString(), message });
     return true;
   } catch (error) {
-    if (isAuthRequiredError(error)) {
-      emit({ state: 'needs-auth', message: error instanceof Error ? error.message : String(error) });
-      return false;
-    }
     emit({ state: 'error', message: error instanceof Error ? error.message : String(error) });
     const delay = Math.min(30000 * Math.pow(2, retries), 300000);
     retries += 1;
@@ -109,13 +145,10 @@ export async function flush(now = false): Promise<boolean> {
   }
 }
 
-export async function listBackups(interactive = false): Promise<Array<{ id: string; name: string; date: string; url: string }>> {
-  const result = await googleList(interactive);
-  if (!interactive && status.state === 'needs-auth') emit({ state: 'needs-auth' });
-  return result.backups;
+export function listBackups(_interactive = false): ReturnType<typeof readBackups> {
+  return readBackups();
 }
 
-export async function getBackup(id: string, interactive = false): Promise<AppData> {
-  const result = await googleGet(id, interactive);
-  return result.data;
+export function getBackup(id: string, _interactive = false): AppData {
+  return readBackup(id);
 }

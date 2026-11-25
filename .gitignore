@@ -2,6 +2,7 @@ node_modules/
 dist/
 .env
 .env.local
+server/smtp-config.local.mjs
 playwright-report/
 test-results/
 *.log

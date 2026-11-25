@@ -142,7 +142,6 @@ h1, h2, h3 { margin: 0; line-height: 1.35; }
 .sync-saving .dot, .sync-saving-now .dot { background: var(--warn); }
 .sync-error .dot { background: var(--bad); }
 .sync-offline .dot { background: var(--muted); }
-.sync-needs-auth .dot { background: var(--warn); }
 .sync-badge small { font-size: 12px; }
 
 .tabbar {
@@ -326,6 +325,7 @@ button:disabled:hover { background: var(--surface); border-color: var(--border);
 .backups { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
 .backups li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 9px;

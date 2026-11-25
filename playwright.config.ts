@@ -13,8 +13,5 @@ export default defineConfig({
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: true,
     timeout: 60000,
-    // E2E tests must stay offline: force the local mock even if .env.local
-    // contains a real OAuth client ID for day-to-day use.
-    env: { VITE_GOOGLE_CLIENT_ID: '' },
   },
 });

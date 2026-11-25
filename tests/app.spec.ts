@@ -61,7 +61,7 @@ test('settings can rename a tab, change its labels and add a custom field', asyn
   await expect(page.locator('.item-head')).toContainText('القيمة');
 });
 
-test('restore applies a backup fetched from Drive', async ({ page }) => {
+test('restore applies a local backup', async ({ page }) => {
   const backup = {
     version: 2,
     settings: { pinHash: '', salt: '', currency: 'JOD', dateFormat: 'dd/mm/yyyy', theme: 'light', lastSyncAt: null, emailCap: true },
@@ -73,7 +73,7 @@ test('restore applies a backup fetched from Drive', async ({ page }) => {
     changeLog: [],
   };
   await page.addInitScript((data) => {
-    localStorage.setItem('ft_google_mock_backups', JSON.stringify([{
+    localStorage.setItem('ft_local_backups', JSON.stringify([{
       id: 'b1',
       name: 'finishing-tracker-20260101-120000.json',
       date: '2026-01-01T12:00:00.000Z',
@@ -113,7 +113,7 @@ test('shows the requested default tab list', async ({ page }) => {
   await expect(page.locator('.card')).toHaveCount(4);
 });
 
-test('local Google mock saves a backup and lists it for restore', async ({ page }) => {
+test('local backup saves and lists it for restore', async ({ page }) => {
   await page.goto('/');
   const pins = page.locator('input[type="password"]');
   await pins.nth(0).fill('1234');
@@ -122,7 +122,7 @@ test('local Google mock saves a backup and lists it for restore', async ({ page 
 
   await page.getByRole('button', { name: /مزامنة/ }).click();
   await expect(page.locator('.sync-badge')).toHaveClass(/sync-saved/);
-  await expect(page.locator('.sync-badge')).toHaveAttribute('title', /الوضع التجريبي/);
+  await expect(page.locator('.sync-badge')).toHaveAttribute('title', /App Password|أضف/);
 
   await page.getByTitle('استعادة').click();
   await expect(page.locator('.backups li').first()).toBeVisible();
