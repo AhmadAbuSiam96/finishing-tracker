@@ -1,3 +1,8 @@
+// Optional hardcoded values for local/self-hosted testing.
+// Leave empty in production and use Netlify environment variables instead.
+const HARDCODED_URL = '';
+const HARDCODED_SECRET = '';
+
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type',
@@ -18,8 +23,8 @@ export async function handler(event) {
 
   try {
     const body = JSON.parse(event.body || '{}');
-    const url = process.env.APPS_SCRIPT_URL;
-    const secret = process.env.APPS_SCRIPT_SECRET;
+    const url = process.env.APPS_SCRIPT_URL || HARDCODED_URL;
+    const secret = process.env.APPS_SCRIPT_SECRET || HARDCODED_SECRET;
     if (!url || !secret) return json(500, { ok: false, error: 'Missing APPS_SCRIPT_URL or APPS_SCRIPT_SECRET in Netlify environment variables' });
 
     const payload = {

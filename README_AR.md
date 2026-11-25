@@ -20,6 +20,9 @@
 npm install
 npm run dev
 ```
+يعمل الآن وكيل `/api/sync` داخل Vite أيضاً، لذلك لا تحتاج Netlify لاختبار الحفظ:
+- **بدون إعداد Google:** يعمل وضع تجريبي محلي — كل تغيير ينشئ نسخة في الذاكرة، وزر «استعادة» يعرضها، والبريد يُسجّل في الـ console فقط إلى `ahmad.abu.siam.pro@gmail.com`.
+- **للاتصال الحقيقي:** انسخ `.env.example` إلى `.env.local` وضع `APPS_SCRIPT_URL` و`APPS_SCRIPT_SECRET`، أو اكتبهما مباشرةً في `HARDCODED_APPS_SCRIPT_URL` / `HARDCODED_APPS_SCRIPT_SECRET` داخل `src/dev-api.ts`. البريد مُثبّت في `apps-script/Code.gs` و`src/dev-api.ts`.
 
 ## اختبارات
 ```bash

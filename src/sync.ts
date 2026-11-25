@@ -91,11 +91,17 @@ export async function flush(now = false): Promise<boolean> {
   inFlight = true;
   const currentChange = pending || getChange?.() || null;
   try {
-    await callApi({ action: 'save', data: getData(), change: currentChange });
+    const result = await callApi({ action: 'save', data: getData(), change: currentChange });
     pending = null;
     writePending(null);
     retries = 0;
-    emit({ state: 'saved', at: new Date().toISOString(), message: 'تم الحفظ في Google Drive وإرسال التقرير' });
+    emit({
+      state: 'saved',
+      at: new Date().toISOString(),
+      message: result.mock
+        ? 'تم الحفظ في الوضع التجريبي محلياً — لم يُرسل إلى Google'
+        : 'تم الحفظ في Google Drive وإرسال التقرير',
+    });
     return true;
   } catch (err) {
     emit({ state: 'error', message: err instanceof Error ? err.message : String(err) });

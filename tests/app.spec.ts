@@ -121,6 +121,22 @@ test('shows the requested default tab list', async ({ page }) => {
   await expect(page.locator('.card')).toHaveCount(4);
 });
 
+test('local dev proxy saves a backup and lists it for restore', async ({ page }) => {
+  await page.unroute('**/api/sync');
+  await page.goto('/');
+  const pins = page.locator('input[type="password"]');
+  await pins.nth(0).fill('1234');
+  await pins.nth(1).fill('1234');
+  await page.getByRole('button', { name: 'إنشاء ودخول' }).click();
+
+  await page.getByRole('button', { name: /مزامنة/ }).click();
+  await expect(page.locator('.sync-badge')).toHaveClass(/sync-saved/);
+  await expect(page.locator('.sync-badge')).toHaveAttribute('title', /الوضع التجريبي/);
+
+  await page.getByTitle('استعادة').click();
+  await expect(page.locator('.backups li').first()).toBeVisible();
+});
+
 test('small phone layout has no page-level horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto('/');
