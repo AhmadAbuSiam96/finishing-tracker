@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../store';
 import { sortedTabs } from '../calculations';
+import { NOTIFY_EMAIL } from '../google';
 
 interface Props {
   onClose: () => void;
@@ -51,6 +52,14 @@ export function SettingsPanel({ onClose }: Props) {
         </section>
 
         <section className="settings-section">
+          <h3>Google</h3>
+          <p className="muted">
+            تُحفظ النسخ في Google Drive ويُرسل التقرير إلى <b>{NOTIFY_EMAIL}</b> مباشرة من المتصفح، بدون Apps Script.
+            استخدم زر «Google» أعلى الشاشة لتسجيل الدخول أو الخروج.
+          </p>
+        </section>
+
+        <section className="settings-section">
           <h3>التبويبات</h3>
           <p className="muted"> غيّر الاسم واللون والأيقونة وأسماء الأعمدة لكل تبويب على حدة. التبويبات الخاصة بعلي لا تُحذف.</p>
           {sortedTabs(data).map((tab) => (
@@ -92,7 +101,7 @@ export function SettingsPanel({ onClose }: Props) {
             </details>
           ))}
         </section>
-        <p className="foot-note">البيانات محفوظة في هذا المتصفح، وتُنسخ تلقائياً إلى Google Drive بعد كل تغيير.</p>
+        <p className="foot-note">البيانات محفوظة في هذا المتصفح، وتُنسخ تلقائياً إلى Google Drive بعد كل تغيير (بعد تسجيل الدخول إلى Google).</p>
       </div>
     </div>
   );

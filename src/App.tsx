@@ -8,6 +8,7 @@ import { TabView } from './components/TabView';
 import { SettingsPanel } from './components/SettingsPanel';
 import { ExportMenu } from './components/ExportMenu';
 import { RestoreDialog } from './components/RestoreDialog';
+import { GoogleAuthButton } from './components/GoogleAuthButton';
 
 export default function App() {
   const ready = useStore((s) => s.ready);
@@ -47,6 +48,7 @@ export default function App() {
           <SyncBadge />
         </div>
         <div className="header-actions">
+          <GoogleAuthButton />
           <button onClick={() => void syncNow()} title="حفظ وإرسال الآن">💾 <span>مزامنة</span></button>
           <button onClick={() => setExportOpen(true)} title="تصدير">⬇️ <span>تصدير</span></button>
           <button onClick={() => setRestoreOpen(true)} title="استعادة">♻️ <span>استعادة</span></button>

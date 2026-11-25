@@ -8,6 +8,7 @@ const LABELS: Record<SyncStatus['state'], string> = {
   saved: 'تم الحفظ في Drive',
   error: 'تعذر الإرسال — إعادة المحاولة',
   offline: 'بدون اتصال — محفوظ محلياً',
+  'needs-auth': 'دخول Google مطلوب',
 };
 
 export function SyncBadge() {

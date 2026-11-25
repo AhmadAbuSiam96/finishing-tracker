@@ -1,7 +1,8 @@
 import type { AppData, ChangeLog } from './types';
+import { googleGet, googleList, googleSave, isAuthRequiredError } from './google';
 
 export interface SyncStatus {
-  state: 'idle' | 'saving' | 'saving-now' | 'saved' | 'error' | 'offline';
+  state: 'idle' | 'saving' | 'saving-now' | 'saved' | 'error' | 'offline' | 'needs-auth';
   message?: string;
   at?: string;
 }
@@ -66,18 +67,7 @@ export function scheduleSync(change: ChangeLog, delay = 12000) {
   emit({ state: 'saving', message: 'سيتم الحفظ في Drive وإرسال البريد بعد قليل' });
 }
 
-async function callApi(body: Record<string, unknown>): Promise<Record<string, unknown>> {
-  const res = await fetch('/api/sync', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`فشل الاتصال بالخادم (${res.status})`);
-  const json = (await res.json()) as Record<string, unknown>;
-  if (json.ok === false) throw new Error(String(json.error || 'فشل المزامنة'));
-  return json;
-}
-
+/** `now` means the user pressed the sync button, so Google may show a sign-in popup. */
 export async function flush(now = false): Promise<boolean> {
   if (inFlight || !getData) return false;
   if (navigator.onLine === false) {
@@ -91,20 +81,25 @@ export async function flush(now = false): Promise<boolean> {
   inFlight = true;
   const currentChange = pending || getChange?.() || null;
   try {
-    const result = await callApi({ action: 'save', data: getData(), change: currentChange });
+    const result = await googleSave(getData(), currentChange, now);
     pending = null;
     writePending(null);
     retries = 0;
-    emit({
-      state: 'saved',
-      at: new Date().toISOString(),
-      message: result.mock
-        ? 'تم الحفظ في الوضع التجريبي محلياً — لم يُرسل إلى Google'
-        : 'تم الحفظ في Google Drive وإرسال التقرير',
-    });
+    const message = result.mock
+      ? 'تم الحفظ في الوضع التجريبي محلياً — لم يُرسل إلى Google'
+      : result.emailError
+        ? `تم الحفظ في Google Drive؛ تعذر إرسال الإيميل: ${result.emailError}`
+        : result.emailed
+          ? 'تم الحفظ في Google Drive وإرسال التقرير'
+          : 'تم الحفظ في Google Drive — تم تجاوز الإيميل (الحد اليومي)';
+    emit({ state: 'saved', at: new Date().toISOString(), message });
     return true;
-  } catch (err) {
-    emit({ state: 'error', message: err instanceof Error ? err.message : String(err) });
+  } catch (error) {
+    if (isAuthRequiredError(error)) {
+      emit({ state: 'needs-auth', message: error instanceof Error ? error.message : String(error) });
+      return false;
+    }
+    emit({ state: 'error', message: error instanceof Error ? error.message : String(error) });
     const delay = Math.min(30000 * Math.pow(2, retries), 300000);
     retries += 1;
     retryTimer = setTimeout(() => void flush(), delay);
@@ -114,21 +109,13 @@ export async function flush(now = false): Promise<boolean> {
   }
 }
 
-export async function listBackups(): Promise<Array<{ id: string; name: string; date: string; url: string }>> {
-  const res = await callApi({ action: 'list' });
-  return (res.backups || []) as Array<{ id: string; name: string; date: string; url: string }>;
+export async function listBackups(interactive = false): Promise<Array<{ id: string; name: string; date: string; url: string }>> {
+  const result = await googleList(interactive);
+  if (!interactive && status.state === 'needs-auth') emit({ state: 'needs-auth' });
+  return result.backups;
 }
 
-export async function getBackup(id: string): Promise<AppData> {
-  const res = await callApi({ action: 'get', id });
-  return res.data as AppData;
-}
-
-export async function ping(): Promise<boolean> {
-  try {
-    await callApi({ action: 'ping' });
-    return true;
-  } catch {
-    return false;
-  }
+export async function getBackup(id: string, interactive = false): Promise<AppData> {
+  const result = await googleGet(id, interactive);
+  return result.data;
 }

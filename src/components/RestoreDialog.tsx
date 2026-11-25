@@ -15,7 +15,7 @@ export function RestoreDialog({ onClose }: Props) {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    listBackups()
+    listBackups(true)
       .then((list) => setBackups(list.slice().reverse()))
       .catch((e) => setError(e instanceof Error ? e.message : String(e)));
   }, []);
@@ -24,7 +24,7 @@ export function RestoreDialog({ onClose }: Props) {
     if (!window.confirm(`استعادة النسخة ${b.name}؟ سيتم استبدال البيانات الحالية.`)) return;
     setBusy(true);
     try {
-      const data = await getBackup(b.id);
+      const data = await getBackup(b.id, true);
       replaceData(data);
       setToast('تمت الاستعادة وسيتم حفظ النسخة الجديدة في Drive');
       onClose();

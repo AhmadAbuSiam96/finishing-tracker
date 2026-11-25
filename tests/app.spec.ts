@@ -1,11 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-test.beforeEach(async ({ page }) => {
-  await page.route('**/api/sync', (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }),
-  );
-});
-
 test('PIN, tabs, items, overview totals and exports', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByText('إنشاء رمز الدخول')).toBeVisible();
@@ -68,7 +62,6 @@ test('settings can rename a tab, change its labels and add a custom field', asyn
 });
 
 test('restore applies a backup fetched from Drive', async ({ page }) => {
-  await page.unroute('**/api/sync');
   const backup = {
     version: 2,
     settings: { pinHash: '', salt: '', currency: 'JOD', dateFormat: 'dd/mm/yyyy', theme: 'light', lastSyncAt: null, emailCap: true },
@@ -79,16 +72,15 @@ test('restore applies a backup fetched from Drive', async ({ page }) => {
     items: [{ id: 'old1', tabId: 'tab_plaster', date: '2026-10-01', cost: 77, note: 'من النسخة', extras: {}, createdAt: '', updatedAt: '' }],
     changeLog: [],
   };
-  await page.route('**/api/sync', (route) => {
-    const body = JSON.parse(route.request().postData() || '{}');
-    if (body.action === 'list') {
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, backups: [{ id: 'b1', name: 'finishing-tracker-20260101-120000.json', date: '', url: '' }] }) });
-    }
-    if (body.action === 'get') {
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: backup }) });
-    }
-    return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
-  });
+  await page.addInitScript((data) => {
+    localStorage.setItem('ft_google_mock_backups', JSON.stringify([{
+      id: 'b1',
+      name: 'finishing-tracker-20260101-120000.json',
+      date: '2026-01-01T12:00:00.000Z',
+      url: '',
+      data,
+    }]));
+  }, backup);
   page.on('dialog', (dialog) => void dialog.accept());
 
   await page.goto('/');
@@ -121,8 +113,7 @@ test('shows the requested default tab list', async ({ page }) => {
   await expect(page.locator('.card')).toHaveCount(4);
 });
 
-test('local dev proxy saves a backup and lists it for restore', async ({ page }) => {
-  await page.unroute('**/api/sync');
+test('local Google mock saves a backup and lists it for restore', async ({ page }) => {
   await page.goto('/');
   const pins = page.locator('input[type="password"]');
   await pins.nth(0).fill('1234');
