@@ -24,21 +24,35 @@ npm run dev
 - لا يظهر زر Google في الشريط العلوي.
 
 ## إعداد Google (مرة واحدة، بدون Apps Script)
-1. افتح https://console.cloud.google.com وأنشئ مشروعاً جديداً.
-2. فعّل واجهتي **Google Drive API** و **Gmail API**.
-3. افتح **OAuth consent screen**، اختر External، أضف بريدك كـ Test user، وأضف النطاقين:
-   - `https://www.googleapis.com/auth/drive.file`
-   - `https://www.googleapis.com/auth/gmail.send`
-4. افتح **Credentials → Create credentials → OAuth client ID**، واختر **Web application**.
-5. أضف تحت **Authorized JavaScript origins**:
+افتح هذه الروابط بالترتيب، وابقَ على نفس المشروع في الشريط العلوي:
+
+1. أنشئ مشروعاً: https://console.cloud.google.com/projectcreate
+2. فعّل الواجهتين:
+   - Drive: https://console.cloud.google.com/apis/library/drive.googleapis.com
+   - Gmail: https://console.cloud.google.com/apis/library/gmail.googleapis.com
+3. شاشة الموافقة: https://console.cloud.google.com/apis/credentials/consent
+   - User Type: **External**
+   - App name: `Finishing Tracker`
+   - User support email / Developer email: بريدك
+   - **Test users**: أضف الحساب الذي ستسجّل به الدخول في التطبيق
+   - في خطوة **Scopes** أضف:
+     - `https://www.googleapis.com/auth/drive.file`
+     - `https://www.googleapis.com/auth/gmail.send`
+4. بيانات الاعتماد: https://console.cloud.google.com/apis/credentials
+   - **+ CREATE CREDENTIALS → OAuth client ID**
+   - Application type: **Web application** (ليس Desktop)
+   - رابط مختصر: https://console.cloud.google.com/apis/credentials/oauthclient
+5. تحت **Authorized JavaScript origins** أضف:
    - `http://localhost:5173`
    - `http://localhost:4173`
    - رابط Netlify النهائي مثل `https://YOUR-SITE.netlify.app`
-6. انسخ **Client ID** (عام، ليس سراً) وضعه في أحد مكانين:
+6. انسخ **Client ID** (عام، ليس سراً؛ لا تستخدم Client secret) وضعه في أحد مكانين:
    - الأسهل: الصقه في `HARDCODED_CLIENT_ID` داخل `src/google.ts`، أو
    - انسخ `.env.example` إلى `.env.local` واكتب `VITE_GOOGLE_CLIENT_ID=...`.
 
 بعدها يظهر زر **☁️ Google** أعلى التطبيق. اضغطه مرة واحدة ومنح الصلاحية؛ بعدها تعمل النسخ والإيميل تلقائياً. إذا انتهت صلاحية الجلسة، اضغط الزر مرة أخرى. زر الخروج يمسح الرمز المحلي ويلغي الصلاحية.
+
+إذا ظهر **Access blocked / 403 access_denied**، فالسبب غالباً أن حسابك ليس في **Test users** في شاشة الموافقة، أو أنك اخترت نوع Client غير **Web application**.
 
 > ملاحظة: `VITE_GOOGLE_CLIENT_ID` يُدمج في الملفات أثناء البناء، لذا على Netlify أضفه كـ **Build environment variable** أو استخدم التثبيت المباشر في `src/google.ts`. لا يوجد client secret في المتصفح.
 
