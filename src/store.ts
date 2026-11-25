@@ -3,7 +3,7 @@ import { loadData, saveData } from './db';
 import { todayISO, uid } from './defaults';
 import { migrateData } from './migrate';
 import { hashPin, newSalt, verifyPin } from './auth';
-import { initSync, scheduleSync, flush } from './sync';
+import { initSync, scheduleSync, flush, getSyncStatus } from './sync';
 import type { AppData, ChangeAction, ChangeLog, Item, Settings, Tab } from './types';
 
 interface StoreState {
@@ -250,7 +250,12 @@ export const useStore = create<StoreState>((set, get) => {
 
     syncNow: async () => {
       const ok = await flush(true);
-      set({ toast: ok ? 'تم الحفظ والإرسال الآن' : 'تعذر الإرسال — ستتم إعادة المحاولة تلقائياً' });
+      const message = getSyncStatus().message;
+      set({
+        toast: ok
+          ? message || 'تم الحفظ والإرسال الآن'
+          : message || 'تعذر الإرسال — ستتم إعادة المحاولة تلقائياً',
+      });
       return ok;
     },
   };

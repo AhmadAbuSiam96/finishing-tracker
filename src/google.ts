@@ -587,8 +587,11 @@ export async function googleSave(
   let emailError = '';
   try {
     emailed = await sendReport(token, data, change, file.webViewLink || '');
+    if (emailed) console.info(`[gmail] report sent to ${NOTIFY_EMAIL}`);
+    else console.info('[gmail] report skipped (daily email cap reached)');
   } catch (error) {
     emailError = error instanceof Error ? error.message : String(error);
+    console.error('[gmail] report failed:', emailError);
   }
   return {
     mock: false,

@@ -3,7 +3,7 @@ import {
   getGoogleAuthState, signInGoogle, signOutGoogle, subscribeGoogleAuth,
   type GoogleAuthState,
 } from '../google';
-import { flush } from '../sync';
+import { flush, getSyncStatus } from '../sync';
 import { useStore } from '../store';
 
 const LABELS: Record<GoogleAuthState, string> = {
@@ -32,6 +32,8 @@ export function GoogleAuthButton() {
         await signInGoogle();
         setToast('تم تسجيل الدخول — جاري الحفظ في Drive');
         await flush(true);
+        const message = getSyncStatus().message;
+        if (message) setToast(message);
       }
     } catch (error) {
       setToast(error instanceof Error ? error.message : String(error));
