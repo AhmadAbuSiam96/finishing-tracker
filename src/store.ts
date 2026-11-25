@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { loadData, saveData } from './db';
 import { todayISO, uid } from './defaults';
+import { migrateData } from './migrate';
 import { hashPin, newSalt, verifyPin } from './auth';
 import { initSync, scheduleSync, flush } from './sync';
 import type { AppData, ChangeAction, ChangeLog, Item, Settings, Tab } from './types';
@@ -235,11 +236,12 @@ export const useStore = create<StoreState>((set, get) => {
     },
 
     replaceData: (incoming) => {
+      const migrated = migrateData(incoming);
       const safe: AppData = {
-        version: 1,
-        settings: { ...get().data.settings, ...incoming.settings },
-        tabs: Array.isArray(incoming.tabs) ? incoming.tabs : [],
-        items: Array.isArray(incoming.items) ? incoming.items : [],
+        version: migrated.version,
+        settings: { ...get().data.settings, ...migrated.settings },
+        tabs: Array.isArray(migrated.tabs) ? migrated.tabs : [],
+        items: Array.isArray(migrated.items) ? migrated.items : [],
         changeLog: Array.isArray(incoming.changeLog) ? incoming.changeLog : [],
       };
       void commit(safe, makeChange('restore', 'استعادة نسخة احتياطية'));

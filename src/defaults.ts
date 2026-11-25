@@ -32,7 +32,7 @@ function tab(id: string, name: string, color: string, icon: string, order: numbe
 
 export function defaultData(): AppData {
   return {
-    version: 1,
+    version: 2,
     settings: {
       pinHash: '',
       salt: '',
@@ -43,14 +43,19 @@ export function defaultData(): AppData {
       emailCap: true,
     },
     tabs: [
-      tab('ali_sent', 'المبلغ المرسل لعلي', '#0f766e', '↗️', 0, 'aliSent'),
-      tab('ali_paid', 'مدفوعات علي', '#7c3aed', '↙️', 1, 'aliPayouts'),
-      tab('tab_plaster', 'قصارة ودهان', '#2563eb', '🎨', 2, 'normal'),
-      tab('tab_tiles', 'سيراميك وبلاط', '#0891b2', '🧱', 3, 'normal'),
-      tab('tab_plumb', 'سباكة وكهرباء', '#d97706', '🔧', 4, 'normal'),
-      tab('tab_wood', 'نجارة وأبواب', '#65a30d', '🚪', 5, 'normal'),
-      tab('tab_gypsum', 'جبس بورد وسقف', '#db2777', '🏗️', 6, 'normal'),
-      tab('tab_marble', 'رخام وديكور', '#475569', '✨', 7, 'normal'),
+      tab('ali_sent', 'المبلغ المرسل لعلي', '#3f7d74', '↗️', 0, 'aliSent'),
+      tab('ali_paid', 'مدفوعات علي', '#7c6a9c', '↙️', 1, 'aliPayouts'),
+      tab('tab_foundation', 'بناء العظم', '#8a6f5c', '🏗️', 2, 'normal'),
+      tab('tab_plaster', 'القصارة', '#5b7fa6', '🎨', 3, 'normal'),
+      tab('tab_tiles', 'البلاط الداخلي', '#4b8a8a', '🧱', 4, 'normal'),
+      tab('tab_tiles_out', 'البلاط الخارجي', '#6f8f6a', '🪨', 5, 'normal'),
+      tab('tab_plumb', 'التمديدات الصحية', '#4f86a3', '🚿', 6, 'normal'),
+      tab('tab_electric', 'الكهرباء', '#b08642', '⚡', 7, 'normal'),
+      tab('tab_paint', 'الدهان', '#a06f9c', '🖌️', 8, 'normal'),
+      tab('tab_alum_windows', 'المنيوم الشبابيك', '#6b7f96', '🪟', 9, 'normal'),
+      tab('tab_alum_kitchens', 'المنيوم المطابخ', '#8a7f6d', '🍳', 10, 'normal'),
+      tab('tab_wood', 'الأبواب', '#7a6b53', '🚪', 11, 'normal'),
+      tab('tab_other', 'أخرى', '#777f86', '📦', 12, 'normal'),
     ],
     items: [],
     changeLog: [],

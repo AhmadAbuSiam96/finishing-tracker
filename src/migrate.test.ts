@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest';
+import { defaultData } from './defaults';
+import { migrateData } from './migrate';
+import type { AppData, Item, Tab } from './types';
+
+const EXPECTED_TABS = [
+  'بناء العظم',
+  'القصارة',
+  'البلاط الداخلي',
+  'البلاط الخارجي',
+  'التمديدات الصحية',
+  'الكهرباء',
+  'الدهان',
+  'المنيوم الشبابيك',
+  'المنيوم المطابخ',
+  'الأبواب',
+  'أخرى',
+];
+
+function oldTab(id: string, name: string, order: number): Tab {
+  return {
+    id,
+    name,
+    color: '#000000',
+    icon: '•',
+    order,
+    kind: 'normal',
+    fieldLabels: { date: 'التاريخ', cost: 'المبلغ', note: 'الملاحظة' },
+    extraFields: [],
+  };
+}
+
+function legacyData(): AppData {
+  const data = defaultData();
+  data.version = 1;
+  const ali = data.tabs.filter((t) => t.kind !== 'normal');
+  data.tabs = [
+    ...ali,
+    oldTab('tab_plaster', 'قصارة ودهان', 2),
+    oldTab('tab_tiles', 'سيراميك وبلاط', 3),
+    oldTab('tab_plumb', 'سباكة وكهرباء', 4),
+    oldTab('tab_wood', 'نجارة وأبواب', 5),
+    oldTab('tab_gypsum', 'جبس بورد وسقف', 6),
+    oldTab('tab_marble', 'رخام وديكور', 7),
+    oldTab('custom_1', 'تبويبي الخاص', 8),
+  ];
+  const ids = ['ali_sent', 'tab_plaster', 'tab_tiles', 'tab_plumb', 'tab_wood', 'tab_gypsum', 'tab_marble', 'custom_1'];
+  data.items = ids.map((tabId, i): Item => ({
+    id: `item_${i}`,
+    tabId,
+    date: '2026-11-25',
+    cost: i + 1,
+    note: '',
+    extras: {},
+    createdAt: '',
+    updatedAt: '',
+  }));
+  return data;
+}
+
+describe('tab list and migration', () => {
+  it('uses the requested tabs in order', () => {
+    const data = defaultData();
+    expect(data.version).toBe(2);
+    expect(data.tabs.filter((t) => t.kind === 'normal').map((t) => t.name)).toEqual(EXPECTED_TABS);
+    expect(data.tabs.filter((t) => t.kind !== 'normal').map((t) => t.name)).toEqual([
+      'المبلغ المرسل لعلي',
+      'مدفوعات علي',
+    ]);
+  });
+
+  it('migrates old tabs without losing items or custom tabs', () => {
+    const migrated = migrateData(legacyData());
+    expect(migrated.version).toBe(2);
+    expect(migrated.items).toHaveLength(8);
+    expect(migrated.tabs.filter((t) => t.kind === 'normal').slice(0, 11).map((t) => t.name)).toEqual(EXPECTED_TABS);
+    expect(new Set(migrated.tabs.map((t) => t.id)).size).toBe(migrated.tabs.length);
+
+    const count = (tabId: string) => migrated.items.filter((i) => i.tabId === tabId).length;
+    expect(count('tab_plaster')).toBe(1);
+    expect(count('tab_tiles')).toBe(1);
+    expect(count('tab_plumb')).toBe(1);
+    expect(count('tab_wood')).toBe(1);
+    expect(count('tab_other')).toBe(2);
+    expect(count('custom_1')).toBe(1);
+    expect(count('ali_sent')).toBe(1);
+    expect(migrated.tabs.find((t) => t.id === 'custom_1')?.name).toBe('تبويبي الخاص');
+    expect(migrated.tabs.map((t) => t.order)).toEqual(migrated.tabs.map((_, i) => i));
+  });
+
+  it('is idempotent', () => {
+    const once = migrateData(legacyData());
+    expect(migrateData(once)).toBe(once);
+  });
+});

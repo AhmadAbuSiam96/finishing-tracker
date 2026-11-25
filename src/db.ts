@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import type { AppData } from './types';
 import { defaultData } from './defaults';
+import { migrateData } from './migrate';
 
 interface StateRow {
   id: string;
@@ -25,7 +26,9 @@ export async function loadData(): Promise<AppData> {
     await db.state.put({ id: 'main', value: structuredClone(fresh) });
     return fresh;
   }
-  return row.value;
+  const migrated = migrateData(row.value);
+  if (migrated !== row.value) await saveData(migrated);
+  return migrated;
 }
 
 export async function saveData(data: AppData): Promise<void> {

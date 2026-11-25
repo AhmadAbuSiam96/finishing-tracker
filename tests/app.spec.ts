@@ -70,7 +70,7 @@ test('settings can rename a tab, change its labels and add a custom field', asyn
 test('restore applies a backup fetched from Drive', async ({ page }) => {
   await page.unroute('**/api/sync');
   const backup = {
-    version: 1,
+    version: 2,
     settings: { pinHash: '', salt: '', currency: 'JOD', dateFormat: 'dd/mm/yyyy', theme: 'light', lastSyncAt: null, emailCap: true },
     tabs: [{
       id: 'tab_plaster', name: 'نسخة قديمة', color: '#2563eb', icon: '🎨', order: 0,
@@ -101,6 +101,22 @@ test('restore applies a backup fetched from Drive', async ({ page }) => {
   await page.getByRole('button', { name: 'استعادة' }).last().click();
   await expect(page.locator('.tabbar')).toContainText('نسخة قديمة');
   await expect(page.locator('.card').filter({ hasText: 'إجمالي تكاليف التشطيب' }).locator('strong')).toContainText('77.00');
+});
+
+test('shows the requested default tab list', async ({ page }) => {
+  await page.goto('/');
+  const pins = page.locator('input[type="password"]');
+  await pins.nth(0).fill('1234');
+  await pins.nth(1).fill('1234');
+  await page.getByRole('button', { name: 'إنشاء ودخول' }).click();
+
+  const names = [
+    'بناء العظم', 'القصارة', 'البلاط الداخلي', 'البلاط الخارجي',
+    'التمديدات الصحية', 'الكهرباء', 'الدهان', 'المنيوم الشبابيك',
+    'المنيوم المطابخ', 'الأبواب', 'أخرى',
+  ];
+  for (const name of names) await expect(page.locator('.tabbar')).toContainText(name);
+  await expect(page.locator('.tab-chip')).toHaveCount(names.length + 4);
 });
 
 test('small phone layout has no page-level horizontal overflow', async ({ page }) => {
