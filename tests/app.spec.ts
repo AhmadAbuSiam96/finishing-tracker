@@ -1,13 +1,14 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-test('PIN, tabs, items, overview totals and exports', async ({ page }) => {
+async function openApp(page: Page) {
   await page.goto('/');
-  await expect(page.getByText('إنشاء رمز الدخول')).toBeVisible();
-  const pins = page.locator('input[type="password"]');
-  await pins.nth(0).fill('1234');
-  await pins.nth(1).fill('1234');
-  await page.getByRole('button', { name: 'إنشاء ودخول' }).click();
   await expect(page.getByRole('button', { name: /الملخص/ })).toBeVisible();
+}
+
+test('tabs, items, overview totals and exports', async ({ page }) => {
+  await openApp(page);
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await expect(page.getByTitle('قفل')).toHaveCount(0);
 
   await page.getByRole('button', { name: /تبويب/ }).last().click();
   await page.getByRole('button', { name: '＋ إضافة عنصر' }).click();
@@ -38,13 +39,10 @@ test('PIN, tabs, items, overview totals and exports', async ({ page }) => {
 });
 
 test('settings can rename a tab, change its labels and add a custom field', async ({ page }) => {
-  await page.goto('/');
-  const pins = page.locator('input[type="password"]');
-  await pins.nth(0).fill('1234');
-  await pins.nth(1).fill('1234');
-  await page.getByRole('button', { name: 'إنشاء ودخول' }).click();
+  await openApp(page);
 
   await page.getByTitle('إعدادات').click();
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
   const details = page.locator('.tab-settings').nth(2);
   await details.locator('summary').click();
   await details.locator('label').filter({ hasText: 'الاسم' }).locator('input').fill('قصارة محدثة');
@@ -63,8 +61,8 @@ test('settings can rename a tab, change its labels and add a custom field', asyn
 
 test('restore applies a local backup', async ({ page }) => {
   const backup = {
-    version: 2,
-    settings: { pinHash: '', salt: '', currency: 'JOD', dateFormat: 'dd/mm/yyyy', theme: 'light', lastSyncAt: null, emailCap: true },
+    version: 5,
+    settings: { currency: 'JOD', dateFormat: 'dd/mm/yyyy', theme: 'light', lastSyncAt: null, emailCap: true },
     tabs: [{
       id: 'tab_plaster', name: 'نسخة قديمة', color: '#2563eb', icon: '🎨', order: 0,
       kind: 'normal', fieldLabels: { date: 'التاريخ', cost: 'المبلغ (د.أ)', note: 'الملاحظة' }, extraFields: [],
@@ -83,11 +81,7 @@ test('restore applies a local backup', async ({ page }) => {
   }, backup);
   page.on('dialog', (dialog) => void dialog.accept());
 
-  await page.goto('/');
-  const pins = page.locator('input[type="password"]');
-  await pins.nth(0).fill('1234');
-  await pins.nth(1).fill('1234');
-  await page.getByRole('button', { name: 'إنشاء ودخول' }).click();
+  await openApp(page);
   await page.getByTitle('استعادة').click();
   await expect(page.locator('.backups li')).toHaveCount(1);
   await page.getByRole('button', { name: 'استعادة' }).last().click();
@@ -96,11 +90,7 @@ test('restore applies a local backup', async ({ page }) => {
 });
 
 test('shows the requested default tab list', async ({ page }) => {
-  await page.goto('/');
-  const pins = page.locator('input[type="password"]');
-  await pins.nth(0).fill('1234');
-  await pins.nth(1).fill('1234');
-  await page.getByRole('button', { name: 'إنشاء ودخول' }).click();
+  await openApp(page);
 
   const names = [
     'بناء العظم', 'القصارة', 'البلاط الداخلي', 'البلاط الخارجي',
@@ -117,11 +107,7 @@ test('shows the requested default tab list', async ({ page }) => {
 });
 
 test('local backup saves and lists it for restore', async ({ page }) => {
-  await page.goto('/');
-  const pins = page.locator('input[type="password"]');
-  await pins.nth(0).fill('1234');
-  await pins.nth(1).fill('1234');
-  await page.getByRole('button', { name: 'إنشاء ودخول' }).click();
+  await openApp(page);
 
   await page.getByRole('button', { name: /مزامنة/ }).click();
   await expect(page.locator('.sync-badge')).toHaveClass(/sync-saved/);
@@ -133,11 +119,7 @@ test('local backup saves and lists it for restore', async ({ page }) => {
 
 test('small phone layout has no page-level horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  await page.goto('/');
-  const pins = page.locator('input[type="password"]');
-  await pins.nth(0).fill('1234');
-  await pins.nth(1).fill('1234');
-  await page.getByRole('button', { name: 'إنشاء ودخول' }).click();
+  await openApp(page);
   await expect(page.getByTitle('إعدادات')).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(2);

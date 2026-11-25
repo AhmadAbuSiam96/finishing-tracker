@@ -47,8 +47,6 @@ export interface ChangeLog {
 }
 
 export interface Settings {
-  pinHash: string;
-  salt: string;
   currency: string;
   dateFormat: string;
   theme: 'light' | 'dark';

@@ -32,10 +32,8 @@ function tab(id: string, name: string, color: string, icon: string, order: numbe
 
 export function defaultData(): AppData {
   return {
-    version: 4,
+    version: 5,
     settings: {
-      pinHash: '',
-      salt: '',
       currency: 'JOD',
       dateFormat: 'dd/mm/yyyy',
       theme: 'light',

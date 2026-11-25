@@ -79,27 +79,13 @@ h1, h2, h3 { margin: 0; line-height: 1.35; }
 .muted { color: var(--muted); font-size: 13px; }
 .error { color: var(--bad); font-size: 13px; }
 
-.loading, .gate {
+.loading {
   min-height: 100vh;
   display: grid;
   place-items: center;
   padding: 16px;
 }
-.gate-card {
-  width: min(440px, 100%);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  box-shadow: var(--shadow);
-  padding: 34px 26px;
-  display: grid;
-  gap: 18px;
-  text-align: center;
-}
-.gate-icon { font-size: 38px; line-height: 1; }
-.gate-card h1 { font-size: 24px; }
-.gate-card p { margin: 0; color: var(--muted); font-size: 15px; }
-.gate-card label, .settings-section label {
+.settings-section label {
   display: grid;
   gap: 7px;
   text-align: right;

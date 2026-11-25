@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useStore } from './store';
-import { PinGate } from './components/PinGate';
 import { SyncBadge } from './components/SyncBadge';
 import { TabBar } from './components/TabBar';
 import { Overview } from './components/Overview';
@@ -11,7 +10,6 @@ import { RestoreDialog } from './components/RestoreDialog';
 
 export default function App() {
   const ready = useStore((s) => s.ready);
-  const unlocked = useStore((s) => s.unlocked);
   const data = useStore((s) => s.data);
   const currentTab = useStore((s) => s.currentTab);
   const toast = useStore((s) => s.toast);
@@ -19,7 +17,6 @@ export default function App() {
   const hydrate = useStore((s) => s.hydrate);
   const setCurrentTab = useStore((s) => s.setCurrentTab);
   const syncNow = useStore((s) => s.syncNow);
-  const lock = useStore((s) => s.lock);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [restoreOpen, setRestoreOpen] = useState(false);
@@ -37,7 +34,6 @@ export default function App() {
   }, [toast, setToast]);
 
   if (!ready) return <div className="loading">جاري التحميل...</div>;
-  if (!unlocked) return <PinGate />;
 
   return (
     <div className="app">
@@ -51,7 +47,6 @@ export default function App() {
           <button onClick={() => setExportOpen(true)} title="تصدير">⬇️ <span>تصدير</span></button>
           <button onClick={() => setRestoreOpen(true)} title="استعادة">♻️ <span>استعادة</span></button>
           <button onClick={() => setSettingsOpen(true)} title="الإعدادات">⚙️ <span>إعدادات</span></button>
-          <button onClick={lock} title="قفل">🔒 <span>قفل</span></button>
         </div>
       </header>
 

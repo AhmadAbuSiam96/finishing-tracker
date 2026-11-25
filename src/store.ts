@@ -2,22 +2,17 @@ import { create } from 'zustand';
 import { loadData, saveData } from './db';
 import { todayISO, uid } from './defaults';
 import { migrateData } from './migrate';
-import { hashPin, newSalt, verifyPin } from './auth';
 import { initSync, scheduleSync, flush, getSyncStatus } from './sync';
 import type { AppData, ChangeAction, ChangeLog, Item, Settings, Tab } from './types';
 
 interface StoreState {
   data: AppData;
   ready: boolean;
-  unlocked: boolean;
   currentTab: string;
   toast: string | null;
   hydrate: () => Promise<void>;
   setToast: (message: string | null) => void;
   setCurrentTab: (id: string) => void;
-  unlock: (pin: string) => Promise<boolean>;
-  setPin: (pin: string) => Promise<void>;
-  lock: () => void;
   addTab: () => void;
   updateTab: (id: string, patch: Partial<Tab>) => void;
   deleteTab: (id: string) => void;
@@ -64,13 +59,12 @@ export const useStore = create<StoreState>((set, get) => {
   return {
     data: {
       version: 1,
-      settings: { pinHash: '', salt: '', currency: 'JOD', dateFormat: 'dd/mm/yyyy', theme: 'light', lastSyncAt: null, emailCap: true },
+      settings: { currency: 'JOD', dateFormat: 'dd/mm/yyyy', theme: 'light', lastSyncAt: null, emailCap: true },
       tabs: [],
       items: [],
       changeLog: [],
     },
     ready: false,
-    unlocked: false,
     currentTab: 'overview',
     toast: null,
 
@@ -82,27 +76,6 @@ export const useStore = create<StoreState>((set, get) => {
 
     setToast: (message) => set({ toast: message }),
     setCurrentTab: (id) => set({ currentTab: id }),
-
-    unlock: async (pin) => {
-      const { settings } = get().data;
-      if (!settings.pinHash) return false;
-      const ok = await verifyPin(pin, settings.salt, settings.pinHash);
-      if (ok) set({ unlocked: true });
-      return ok;
-    },
-
-    setPin: async (pin) => {
-      const salt = newSalt();
-      const pinHash = await hashPin(pin, salt);
-      const data = get().data;
-      await commit(
-        { ...data, settings: { ...data.settings, salt, pinHash } },
-        makeChange('settings', 'تم ضبط رمز الدخول'),
-      );
-      set({ unlocked: true });
-    },
-
-    lock: () => set({ unlocked: false }),
 
     addTab: () => {
       const data = get().data;

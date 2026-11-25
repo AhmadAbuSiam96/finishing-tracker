@@ -61,7 +61,7 @@ function legacyData(): AppData {
 describe('tab list and migration', () => {
   it('uses the requested tabs in order', () => {
     const data = defaultData();
-    expect(data.version).toBe(4);
+    expect(data.version).toBe(5);
     expect(data.tabs.filter((t) => t.kind === 'normal').map((t) => t.name)).toEqual(EXPECTED_TABS);
     expect(data.tabs.filter((t) => t.kind !== 'normal').map((t) => t.name)).toEqual([
       'المبلغ المرسل للمتعهد',
@@ -70,7 +70,7 @@ describe('tab list and migration', () => {
 
   it('migrates old tabs without losing items or custom tabs', () => {
     const migrated = migrateData(legacyData());
-    expect(migrated.version).toBe(4);
+    expect(migrated.version).toBe(5);
     expect(migrated.items).toHaveLength(8);
     expect(migrated.tabs.filter((t) => t.kind === 'normal').slice(0, 11).map((t) => t.name)).toEqual(EXPECTED_TABS);
     expect(new Set(migrated.tabs.map((t) => t.id)).size).toBe(migrated.tabs.length);
@@ -97,7 +97,7 @@ describe('tab list and migration', () => {
     });
 
     const migrated = migrateData(data);
-    expect(migrated.version).toBe(4);
+    expect(migrated.version).toBe(5);
     expect(migrated.tabs.some((t) => t.id === 'ali_paid' || t.kind === 'aliPayouts')).toBe(false);
     expect(migrated.items).toHaveLength(data.items.length);
     const moved = migrated.items.find((i) => i.id === 'paid1');
@@ -121,10 +121,23 @@ describe('tab list and migration', () => {
     });
 
     const migrated = migrateData(data);
-    expect(migrated.version).toBe(4);
+    expect(migrated.version).toBe(5);
     expect(migrated.tabs.find((t) => t.id === 'ali_sent')?.name).toBe('المبلغ المرسل للمتعهد');
     expect(migrated.items.find((i) => i.id === 'old_note')?.note).toContain('مدفوعات المتعهد');
     expect(migrated.changeLog.find((l) => l.id === 'old_log')?.summary).toBe('رصيد المتعهد');
+  });
+
+  it('removes the old app PIN hash and salt', () => {
+    const data = defaultData();
+    data.version = 4;
+    const settings = data.settings as unknown as Record<string, unknown>;
+    settings.pinHash = 'old-hash';
+    settings.salt = 'old-salt';
+
+    const migrated = migrateData(data);
+    expect(migrated.version).toBe(5);
+    expect(migrated.settings).not.toHaveProperty('pinHash');
+    expect(migrated.settings).not.toHaveProperty('salt');
   });
 
   it('is idempotent', () => {

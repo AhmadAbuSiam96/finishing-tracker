@@ -5,6 +5,7 @@ import type { AppData, Tab } from './types';
  * Version 1 had six generic normal tabs. Version 2 has the fixed list the user
  * asked for. Version 3 removes the redundant «مدفوعات علي» tab. Version 4
  * renames the visible «علي» labels to «المتعهد» without changing tab IDs.
+ * Version 5 removes the old app PIN hash/salt because the app no longer locks.
  * Old items are always kept; user-created tabs are never deleted.
  */
 const LEGACY_TO_NEW: Record<string, string> = {
@@ -109,10 +110,19 @@ function migrateV3toV4(data: AppData): AppData {
   return { ...data, version: 4, tabs, items, changeLog };
 }
 
+/** Drop the stored PIN hash/salt now that the app opens without a lock. */
+function migrateV4toV5(data: AppData): AppData {
+  const settings = { ...data.settings } as Record<string, unknown>;
+  delete settings.pinHash;
+  delete settings.salt;
+  return { ...data, version: 5, settings: settings as unknown as AppData['settings'] };
+}
+
 export function migrateData(data: AppData): AppData {
   let current = data;
   if (current.version < 2) current = migrateV1toV2(current);
   if (current.version < 3) current = migrateV2toV3(current);
   if (current.version < 4) current = migrateV3toV4(current);
+  if (current.version < 5) current = migrateV4toV5(current);
   return current;
 }

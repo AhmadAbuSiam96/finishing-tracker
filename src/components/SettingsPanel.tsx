@@ -15,9 +15,6 @@ export function SettingsPanel({ onClose }: Props) {
   const addExtraField = useStore((s) => s.addExtraField);
   const removeExtraField = useStore((s) => s.removeExtraField);
   const updateSettings = useStore((s) => s.updateSettings);
-  const setPin = useStore((s) => s.setPin);
-  const lock = useStore((s) => s.lock);
-  const [newPin, setNewPin] = useState('');
   const [extraNames, setExtraNames] = useState<Record<string, string>>({});
 
   return (
@@ -41,14 +38,6 @@ export function SettingsPanel({ onClose }: Props) {
             <input type="checkbox" checked={data.settings.emailCap} onChange={(e) => updateSettings({ emailCap: e.target.checked })} />
             تحديد عدد رسائل البريد يومياً (حماية من حد Gmail)
           </label>
-          <label className="row-field">
-            تغيير رمز الدخول
-            <div className="inline">
-              <input type="password" inputMode="numeric" value={newPin} onChange={(e) => setNewPin(e.target.value)} placeholder="رمز جديد (٤ أرقام فأكثر)" />
-              <button className="primary" onClick={() => { if (newPin.length >= 4) void setPin(newPin).then(() => setNewPin('')); }}>تغيير</button>
-            </div>
-          </label>
-          <button className="ghost" onClick={() => { lock(); onClose(); }}>قفل التطبيق</button>
         </section>
 
         <section className="settings-section">
