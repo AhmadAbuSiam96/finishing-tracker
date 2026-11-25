@@ -26,6 +26,11 @@ export default function App() {
 
   useEffect(() => { void hydrate(); }, [hydrate]);
   useEffect(() => {
+    const theme = data.settings.theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#151c1b' : '#f6f4f1');
+  }, [data.settings.theme]);
+  useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 4000);
     return () => clearTimeout(t);
@@ -35,7 +40,7 @@ export default function App() {
   if (!unlocked) return <PinGate />;
 
   return (
-    <div className="app" data-theme={data.settings.theme}>
+    <div className="app">
       <header className="app-header">
         <div className="brand">
           <h1>متتبع تكاليف التشطيب</h1>
