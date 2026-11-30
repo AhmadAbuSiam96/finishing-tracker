@@ -26,7 +26,7 @@ export interface SharedStatus {
 
 const POLL_MS = 3000;
 const PUSH_DELAY = 700;
-const MAX_TOMBSTONES = 1000;
+const MAX_TOMBSTONES = 5000;
 const REQUEST_TIMEOUT = 10000;
 
 let getData: (() => AppData) | null = null;
@@ -99,14 +99,30 @@ function pickNewer<T>(a: T, b: T, stamp: (value: T) => string | undefined): T {
   return stableStringify(a) >= stableStringify(b) ? a : b;
 }
 
+function tombstoneDeleted(entry: Tombstone): boolean {
+  return entry.deleted !== false;
+}
+
 export function mergeTombstones(a: Tombstone[] = [], b: Tombstone[] = []): Tombstone[] {
   const map = new Map<string, Tombstone>();
   for (const entry of [...a, ...b]) {
     if (!entry || !entry.id || (entry.kind !== 'tab' && entry.kind !== 'item')) continue;
     const key = `${entry.kind}:${entry.id}`;
     const previous = map.get(key);
-    if (!previous || time(entry.at) > time(previous.at)) {
-      map.set(key, { id: entry.id, kind: entry.kind, at: entry.at || new Date(0).toISOString() });
+    const marker: Tombstone = {
+      id: entry.id,
+      kind: entry.kind,
+      at: entry.at || new Date(0).toISOString(),
+      deleted: tombstoneDeleted(entry),
+    };
+    if (!previous) {
+      map.set(key, marker);
+      continue;
+    }
+    const delta = time(marker.at) - time(previous.at);
+    // Same timestamp: a deletion wins, so a restore never hides a real delete.
+    if (delta > 0 || (delta === 0 && tombstoneDeleted(marker) && !tombstoneDeleted(previous))) {
+      map.set(key, marker);
     }
   }
   return [...map.values()]
@@ -120,8 +136,12 @@ export function mergeTombstones(a: Tombstone[] = [], b: Tombstone[] = []): Tombs
  */
 export function mergeData(local: AppData, remote: AppData): AppData {
   const tombstones = mergeTombstones(local.tombstones, remote.tombstones);
-  const deadTabs = new Set(tombstones.filter((t) => t.kind === 'tab').map((t) => t.id));
-  const deadItems = new Set(tombstones.filter((t) => t.kind === 'item').map((t) => t.id));
+  const deadTabs = new Set(
+    tombstones.filter((t) => t.kind === 'tab' && tombstoneDeleted(t)).map((t) => t.id),
+  );
+  const deadItems = new Set(
+    tombstones.filter((t) => t.kind === 'item' && tombstoneDeleted(t)).map((t) => t.id),
+  );
 
   const tabs = new Map<string, Tab>();
   for (const tab of [...(local.tabs || []), ...(remote.tabs || [])]) {

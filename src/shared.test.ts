@@ -109,4 +109,35 @@ describe('shared merge', () => {
     expect(merged).toHaveLength(2);
     expect(merged.find((t) => t.kind === 'item')?.at).toBe('2026-01-05T00:00:00.000Z');
   });
+
+  it('lets an explicit restore override an older deletion', () => {
+    const deleted = data({
+      tabs: [],
+      items: [],
+      tombstones: [{ id: 't1', kind: 'tab', at: '2026-02-01T00:00:00.000Z', deleted: true }],
+    });
+    const restored = data({
+      tabs: [tab('t1', 'عظم', 0, '2026-03-01T00:00:00.000Z')],
+      tombstones: [{ id: 't1', kind: 'tab', at: '2026-03-01T00:00:00.000Z', deleted: false }],
+    });
+
+    const merged = mergeData(deleted, restored);
+    expect(merged.tabs.map((t) => t.id)).toEqual(['t1']);
+    expect(merged.tombstones?.find((t) => t.id === 't1')?.deleted).toBe(false);
+  });
+
+  it('keeps a newer deletion over an older restore', () => {
+    const restored = data({
+      tabs: [tab('t1', 'عظم', 0, '2026-02-01T00:00:00.000Z')],
+      tombstones: [{ id: 't1', kind: 'tab', at: '2026-02-01T00:00:00.000Z', deleted: false }],
+    });
+    const deleted = data({
+      tabs: [],
+      tombstones: [{ id: 't1', kind: 'tab', at: '2026-03-01T00:00:00.000Z', deleted: true }],
+    });
+
+    const merged = mergeData(restored, deleted);
+    expect(merged.tabs).toHaveLength(0);
+    expect(merged.tombstones?.find((t) => t.id === 't1')?.deleted).toBe(true);
+  });
 });

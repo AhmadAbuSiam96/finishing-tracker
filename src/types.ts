@@ -52,6 +52,8 @@ export interface Tombstone {
   id: string;
   kind: 'tab' | 'item';
   at: string;
+  /** `false` is an explicit restore that overrides an older deletion. */
+  deleted?: boolean;
 }
 
 export interface Settings {

@@ -137,8 +137,8 @@ export const useStore = create<StoreState>((set, get) => {
       const removedItems = data.items.filter((i) => i.tabId === id);
       const tombstones = stamps(
         ...(data.tombstones ?? []),
-        { id: tab.id, kind: 'tab', at: now },
-        ...removedItems.map((item) => ({ id: item.id, kind: 'item' as const, at: now })),
+        { id: tab.id, kind: 'tab', at: now, deleted: true },
+        ...removedItems.map((item) => ({ id: item.id, kind: 'item' as const, at: now, deleted: true })),
       );
       void commit(
         {
@@ -242,7 +242,7 @@ export const useStore = create<StoreState>((set, get) => {
       if (!item) return;
       const tab = data.tabs.find((t) => t.id === item.tabId);
       const now = new Date().toISOString();
-      const tombstones = stamps(...(data.tombstones ?? []), { id: item.id, kind: 'item', at: now });
+      const tombstones = stamps(...(data.tombstones ?? []), { id: item.id, kind: 'item', at: now, deleted: true });
       void commit(
         { ...data, items: data.items.filter((i) => i.id !== id), tombstones },
         makeChange('delete', `حذف: ${tab?.name || ''}`, item.tabId, id),
@@ -257,25 +257,35 @@ export const useStore = create<StoreState>((set, get) => {
     replaceData: (incoming) => {
       const previous = get().data;
       const migrated = migrateData(incoming);
+      const now = new Date().toISOString();
       const safe: AppData = {
         version: migrated.version,
         settings: { ...previous.settings, ...migrated.settings },
-        tabs: Array.isArray(migrated.tabs) ? migrated.tabs : [],
-        items: Array.isArray(migrated.items) ? migrated.items : [],
+        // A restore is authoritative, so its content wins over remote edits.
+        tabs: (Array.isArray(migrated.tabs) ? migrated.tabs : []).map((t) => ({ ...t, updatedAt: now })),
+        items: (Array.isArray(migrated.items) ? migrated.items : []).map((i) => ({ ...i, updatedAt: now })),
         changeLog: Array.isArray(migrated.changeLog) ? migrated.changeLog : [],
       };
-      // A restore is authoritative: bring back what it contains, remove the rest.
       const tabIds = new Set(safe.tabs.map((t) => t.id));
       const itemIds = new Set(safe.items.map((i) => i.id));
-      const now = new Date().toISOString();
-      const kept = [...(previous.tombstones ?? []), ...(migrated.tombstones ?? [])].filter((t) =>
-        t.kind === 'tab' ? !tabIds.has(t.id) : !itemIds.has(t.id),
-      );
-      const removed: Tombstone[] = [
-        ...previous.tabs.filter((t) => !tabIds.has(t.id)).map((t) => ({ id: t.id, kind: 'tab' as const, at: now })),
-        ...previous.items.filter((i) => !itemIds.has(i.id)).map((i) => ({ id: i.id, kind: 'item' as const, at: now })),
+      const restored: Tombstone[] = [
+        ...safe.tabs.map((t) => ({ id: t.id, kind: 'tab' as const, at: now, deleted: false })),
+        ...safe.items.map((i) => ({ id: i.id, kind: 'item' as const, at: now, deleted: false })),
       ];
-      safe.tombstones = stamps(...kept, ...removed);
+      const removed: Tombstone[] = [
+        ...previous.tabs
+          .filter((t) => !tabIds.has(t.id))
+          .map((t) => ({ id: t.id, kind: 'tab' as const, at: now, deleted: true })),
+        ...previous.items
+          .filter((i) => !itemIds.has(i.id))
+          .map((i) => ({ id: i.id, kind: 'item' as const, at: now, deleted: true })),
+      ];
+      safe.tombstones = stamps(
+        ...(previous.tombstones ?? []),
+        ...(migrated.tombstones ?? []),
+        ...restored,
+        ...removed,
+      );
       void commit(safe, makeChange('restore', 'استعادة'));
       set({ currentTab: 'overview' });
     },
