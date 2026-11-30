@@ -4,16 +4,16 @@ import { migrateData } from './migrate';
 import type { AppData, Item, Tab } from './types';
 
 const EXPECTED_TABS = [
-  'بناء العظم',
-  'القصارة',
-  'البلاط الداخلي',
-  'البلاط الخارجي',
-  'التمديدات الصحية',
-  'الكهرباء',
-  'الدهان',
-  'المنيوم الشبابيك',
-  'المنيوم المطابخ',
-  'الأبواب',
+  'عظم',
+  'قصارة',
+  'بلاط داخلي',
+  'بلاط خارجي',
+  'سباكة',
+  'كهرباء',
+  'دهان',
+  'شبابيك',
+  'مطابخ',
+  'أبواب',
   'أخرى',
 ];
 
@@ -61,16 +61,16 @@ function legacyData(): AppData {
 describe('tab list and migration', () => {
   it('uses the requested tabs in order', () => {
     const data = defaultData();
-    expect(data.version).toBe(5);
+    expect(data.version).toBe(6);
     expect(data.tabs.filter((t) => t.kind === 'normal').map((t) => t.name)).toEqual(EXPECTED_TABS);
     expect(data.tabs.filter((t) => t.kind !== 'normal').map((t) => t.name)).toEqual([
-      'المبلغ المرسل للمتعهد',
+      'متعهد',
     ]);
   });
 
   it('migrates old tabs without losing items or custom tabs', () => {
     const migrated = migrateData(legacyData());
-    expect(migrated.version).toBe(5);
+    expect(migrated.version).toBe(6);
     expect(migrated.items).toHaveLength(8);
     expect(migrated.tabs.filter((t) => t.kind === 'normal').slice(0, 11).map((t) => t.name)).toEqual(EXPECTED_TABS);
     expect(new Set(migrated.tabs.map((t) => t.id)).size).toBe(migrated.tabs.length);
@@ -97,7 +97,7 @@ describe('tab list and migration', () => {
     });
 
     const migrated = migrateData(data);
-    expect(migrated.version).toBe(5);
+    expect(migrated.version).toBe(6);
     expect(migrated.tabs.some((t) => t.id === 'ali_paid' || t.kind === 'aliPayouts')).toBe(false);
     expect(migrated.items).toHaveLength(data.items.length);
     const moved = migrated.items.find((i) => i.id === 'paid1');
@@ -121,8 +121,8 @@ describe('tab list and migration', () => {
     });
 
     const migrated = migrateData(data);
-    expect(migrated.version).toBe(5);
-    expect(migrated.tabs.find((t) => t.id === 'ali_sent')?.name).toBe('المبلغ المرسل للمتعهد');
+    expect(migrated.version).toBe(6);
+    expect(migrated.tabs.find((t) => t.id === 'ali_sent')?.name).toBe('متعهد');
     expect(migrated.items.find((i) => i.id === 'old_note')?.note).toContain('مدفوعات المتعهد');
     expect(migrated.changeLog.find((l) => l.id === 'old_log')?.summary).toBe('رصيد المتعهد');
   });
@@ -135,9 +135,35 @@ describe('tab list and migration', () => {
     settings.salt = 'old-salt';
 
     const migrated = migrateData(data);
-    expect(migrated.version).toBe(5);
+    expect(migrated.version).toBe(6);
     expect(migrated.settings).not.toHaveProperty('pinHash');
     expect(migrated.settings).not.toHaveProperty('salt');
+  });
+
+  it('shortens old default tab names but keeps custom names', () => {
+    const data = defaultData();
+    data.version = 5;
+    const oldNames: Record<string, string> = {
+      ali_sent: 'المبلغ المرسل للمتعهد',
+      tab_foundation: 'بناء العظم',
+      tab_plaster: 'القصارة',
+      tab_tiles: 'البلاط الداخلي',
+      tab_tiles_out: 'البلاط الخارجي',
+      tab_plumb: 'التمديدات الصحية',
+      tab_electric: 'الكهرباء',
+      tab_paint: 'الدهان',
+      tab_alum_windows: 'المنيوم الشبابيك',
+      tab_alum_kitchens: 'المنيوم المطابخ',
+      tab_wood: 'الأبواب',
+    };
+    data.tabs = data.tabs.map((t) => oldNames[t.id] ? { ...t, name: oldNames[t.id] } : t);
+    data.tabs.push({ ...data.tabs[0], id: 'custom_1', name: 'تبويبي الخاص', kind: 'normal', order: 99 });
+
+    const migrated = migrateData(data);
+    expect(migrated.version).toBe(6);
+    expect(migrated.tabs.filter((t) => t.kind === 'normal').slice(0, 11).map((t) => t.name)).toEqual(EXPECTED_TABS);
+    expect(migrated.tabs.find((t) => t.id === 'ali_sent')?.name).toBe('متعهد');
+    expect(migrated.tabs.find((t) => t.id === 'custom_1')?.name).toBe('تبويبي الخاص');
   });
 
   it('is idempotent', () => {

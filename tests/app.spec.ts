@@ -61,7 +61,7 @@ test('settings can rename a tab, change its labels and add a custom field', asyn
 
 test('restore applies a local backup', async ({ page }) => {
   const backup = {
-    version: 5,
+    version: 6,
     settings: { currency: 'JOD', dateFormat: 'dd/mm/yyyy', theme: 'light', lastSyncAt: null, emailCap: true },
     tabs: [{
       id: 'tab_plaster', name: 'نسخة قديمة', color: '#2563eb', icon: '🎨', order: 0,
@@ -93,12 +93,13 @@ test('shows the requested default tab list', async ({ page }) => {
   await openApp(page);
 
   const names = [
-    'بناء العظم', 'القصارة', 'البلاط الداخلي', 'البلاط الخارجي',
-    'التمديدات الصحية', 'الكهرباء', 'الدهان', 'المنيوم الشبابيك',
-    'المنيوم المطابخ', 'الأبواب', 'أخرى',
+    'عظم', 'قصارة', 'بلاط داخلي', 'بلاط خارجي',
+    'سباكة', 'كهرباء', 'دهان', 'شبابيك',
+    'مطابخ', 'أبواب', 'أخرى',
   ];
   for (const name of names) await expect(page.locator('.tabbar')).toContainText(name);
-  await expect(page.locator('.tabbar')).toContainText('المبلغ المرسل للمتعهد');
+  await expect(page.locator('.tabbar')).toContainText('متعهد');
+  await expect(page.locator('.tabbar')).not.toContainText('المبلغ المرسل للمتعهد');
   await expect(page.locator('.tabbar')).not.toContainText('المبلغ المرسل لعلي');
   await expect(page.locator('.tabbar')).not.toContainText('مدفوعات المتعهد');
   await expect(page.locator('.card').first()).toContainText('رصيد المتعهد');

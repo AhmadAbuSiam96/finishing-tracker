@@ -33,7 +33,7 @@ export function Overview({ onOpenTab }: Props) {
         <div className="card">
           <span className="card-label">المبلغ المرسل للمتعهد</span>
           <strong>{formatMoney(aliSentTotal(data), currency)}</strong>
-          <small>من تبويب «المبلغ المرسل للمتعهد»</small>
+          <small>من تبويب «متعهد»</small>
         </div>
         <div className="card">
           <span className="card-label">الإجمالي العام</span>

@@ -6,12 +6,13 @@ import type { AppData, Tab } from './types';
  * asked for. Version 3 removes the redundant «مدفوعات علي» tab. Version 4
  * renames the visible «علي» labels to «المتعهد» without changing tab IDs.
  * Version 5 removes the old app PIN hash/salt because the app no longer locks.
+ * Version 6 shortens the default tab names to keywords. Renamed tabs are kept.
  * Old items are always kept; user-created tabs are never deleted.
  */
 const LEGACY_TO_NEW: Record<string, string> = {
-  tab_plaster: 'tab_plaster', // القصارة
-  tab_tiles: 'tab_tiles', // البلاط الداخلي
-  tab_plumb: 'tab_plumb', // التمديدات الصحية
+  tab_plaster: 'tab_plaster', // قصارة
+  tab_tiles: 'tab_tiles', // بلاط داخلي
+  tab_plumb: 'tab_plumb', // سباكة
   tab_wood: 'tab_wood', // الأبواب
   tab_gypsum: 'tab_other', // أخرى
   tab_marble: 'tab_other', // أخرى (merged with جبس بورد)
@@ -118,11 +119,37 @@ function migrateV4toV5(data: AppData): AppData {
   return { ...data, version: 5, settings: settings as unknown as AppData['settings'] };
 }
 
+/** Only replace the old default names; custom names are left untouched. */
+const SHORT_TAB_NAMES: Record<string, [string, string]> = {
+  ali_sent: ['المبلغ المرسل للمتعهد', 'متعهد'],
+  tab_foundation: ['بناء العظم', 'عظم'],
+  tab_plaster: ['القصارة', 'قصارة'],
+  tab_tiles: ['البلاط الداخلي', 'بلاط داخلي'],
+  tab_tiles_out: ['البلاط الخارجي', 'بلاط خارجي'],
+  tab_plumb: ['التمديدات الصحية', 'سباكة'],
+  tab_electric: ['الكهرباء', 'كهرباء'],
+  tab_paint: ['الدهان', 'دهان'],
+  tab_alum_windows: ['المنيوم الشبابيك', 'شبابيك'],
+  tab_alum_kitchens: ['المنيوم المطابخ', 'مطابخ'],
+  tab_wood: ['الأبواب', 'أبواب'],
+  tab_other: ['أخرى', 'أخرى'],
+};
+
+function migrateV5toV6(data: AppData): AppData {
+  const tabs = data.tabs.map((tab) => {
+    const pair = SHORT_TAB_NAMES[tab.id];
+    if (!pair || tab.name !== pair[0]) return tab;
+    return { ...tab, name: pair[1] };
+  });
+  return { ...data, version: 6, tabs };
+}
+
 export function migrateData(data: AppData): AppData {
   let current = data;
   if (current.version < 2) current = migrateV1toV2(current);
   if (current.version < 3) current = migrateV2toV3(current);
   if (current.version < 4) current = migrateV3toV4(current);
   if (current.version < 5) current = migrateV4toV5(current);
+  if (current.version < 6) current = migrateV5toV6(current);
   return current;
 }

@@ -21,7 +21,7 @@ describe('SMTP report', () => {
     expect(report.text).toContain('1,000.00 د.أ');
     expect(report.text).toContain('600.00 د.أ');
     expect(report.text).not.toContain('مدفوعات المتعهد');
-    expect(report.html).toContain('بناء العظم');
+    expect(report.html).toContain('عظم');
     expect(report.html).toContain('النسخة الاحتياطية محفوظة محلياً');
   });
 
