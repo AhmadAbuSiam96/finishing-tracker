@@ -56,5 +56,6 @@ export function defaultData(): AppData {
     ],
     items: [],
     changeLog: [],
+    tombstones: [],
   };
 }

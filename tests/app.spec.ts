@@ -5,6 +5,10 @@ async function openApp(page: Page) {
   await expect(page.getByRole('button', { name: /الملخص/ })).toBeVisible();
 }
 
+test.beforeEach(async ({ request }) => {
+  await request.delete('/api/state');
+});
+
 test('tabs, items, overview totals and exports', async ({ page }) => {
   await openApp(page);
   await expect(page.locator('input[type="password"]')).toHaveCount(0);
@@ -117,6 +121,34 @@ test('local backup saves and lists it for restore', async ({ page }) => {
 
   await page.getByTitle('استعادة').click();
   await expect(page.locator('.backups li').first()).toBeVisible();
+});
+
+test('two browsers share changes without a refresh', async ({ browser }) => {
+  const first = await browser.newContext();
+  const second = await browser.newContext();
+  const pageA = await first.newPage();
+  const pageB = await second.newPage();
+
+  try {
+    await openApp(pageA);
+    await openApp(pageB);
+    await expect(pageA.locator('.live-badge')).toHaveClass(/live-live/, { timeout: 20000 });
+    await expect(pageB.locator('.live-badge')).toHaveClass(/live-live/, { timeout: 20000 });
+
+    await pageA.locator('.tab-chip').filter({ hasText: 'أخرى' }).click();
+    await pageA.getByRole('button', { name: '＋ إضافة عنصر' }).click();
+    const row = pageA.locator('.item-row').first();
+    await row.locator('input[type="number"]').fill('41.75');
+    await row.locator('input[type="text"]').first().fill('مشترك');
+
+    await pageB.locator('.tab-chip').filter({ hasText: 'أخرى' }).click();
+    await expect(pageB.locator('.item-row').first().locator('input[type="number"]')).toHaveValue('41.75', {
+      timeout: 20000,
+    });
+  } finally {
+    await first.close();
+    await second.close();
+  }
 });
 
 test('small phone layout has no page-level horizontal overflow', async ({ page }) => {

@@ -3,7 +3,8 @@ import { loadData, saveData } from './db';
 import { todayISO, uid } from './defaults';
 import { migrateData } from './migrate';
 import { initSync, scheduleSync, flush, getSyncStatus } from './sync';
-import type { AppData, ChangeAction, ChangeLog, Item, Settings, Tab } from './types';
+import { flushShared, initSharedSync, mergeTombstones, scheduleSharedPush } from './shared';
+import type { AppData, ChangeAction, ChangeLog, Item, Settings, Tab, Tombstone } from './types';
 
 interface StoreState {
   data: AppData;
@@ -48,12 +49,29 @@ function sorted(data: AppData): Tab[] {
   return [...data.tabs].sort((a, b) => a.order - b.order);
 }
 
+function stamps(...entries: Tombstone[]): Tombstone[] {
+  return mergeTombstones(entries);
+}
+
 export const useStore = create<StoreState>((set, get) => {
   const commit = async (data: AppData, change: ChangeLog) => {
     const next = appendChange(data, change);
     set({ data: next });
     await saveData(next);
     scheduleSync(change);
+    scheduleSharedPush();
+  };
+
+  /** Data came from the shared server; keep it local but do not email it back. */
+  const applyShared = (incoming: AppData) => {
+    const current = get().data;
+    const currentTab = get().currentTab;
+    if (currentTab !== 'overview' && !incoming.tabs.some((t) => t.id === currentTab)) {
+      set({ data: incoming, currentTab: 'overview' });
+    } else {
+      set({ data: incoming });
+    }
+    void saveData(incoming);
   };
 
   return {
@@ -72,6 +90,7 @@ export const useStore = create<StoreState>((set, get) => {
       const data = await loadData();
       set({ data, ready: true, currentTab: 'overview' });
       initSync(() => get().data, () => get().data.changeLog[0] || null);
+      initSharedSync(() => get().data, applyShared);
     },
 
     setToast: (message) => set({ toast: message }),
@@ -90,6 +109,7 @@ export const useStore = create<StoreState>((set, get) => {
         kind: 'normal',
         fieldLabels: { date: 'تاريخ', cost: 'مبلغ', note: 'ملاحظة' },
         extraFields: [],
+        updatedAt: new Date().toISOString(),
       };
       void commit({ ...data, tabs: [...data.tabs, tab] }, makeChange('tab', `إضافة تبويب: ${tab.name}`, id));
       set({ currentTab: id });
@@ -99,8 +119,9 @@ export const useStore = create<StoreState>((set, get) => {
       const data = get().data;
       const tab = data.tabs.find((t) => t.id === id);
       if (!tab) return;
+      const now = new Date().toISOString();
       void commit(
-        { ...data, tabs: data.tabs.map((t) => (t.id === id ? { ...t, ...patch } : t)) },
+        { ...data, tabs: data.tabs.map((t) => (t.id === id ? { ...t, ...patch, updatedAt: now } : t)) },
         makeChange('tab', `تعديل: ${tab.name}`, id),
       );
     },
@@ -109,11 +130,23 @@ export const useStore = create<StoreState>((set, get) => {
       const data = get().data;
       const tab = data.tabs.find((t) => t.id === id);
       if (!tab || tab.kind !== 'normal') return;
+      const now = new Date().toISOString();
       const nextTabs = sorted(data)
         .filter((t) => t.id !== id)
         .map((t, i) => ({ ...t, order: i }));
+      const removedItems = data.items.filter((i) => i.tabId === id);
+      const tombstones = stamps(
+        ...(data.tombstones ?? []),
+        { id: tab.id, kind: 'tab', at: now },
+        ...removedItems.map((item) => ({ id: item.id, kind: 'item' as const, at: now })),
+      );
       void commit(
-        { ...data, tabs: nextTabs, items: data.items.filter((i) => i.tabId !== id) },
+        {
+          ...data,
+          tabs: nextTabs,
+          items: data.items.filter((i) => i.tabId !== id),
+          tombstones,
+        },
         makeChange('tab', `حذف: ${tab.name}`),
       );
       if (get().currentTab === id) set({ currentTab: 'overview' });
@@ -127,7 +160,8 @@ export const useStore = create<StoreState>((set, get) => {
       if (index < 0 || target < 0 || target >= list.length) return;
       const swapped = [...list];
       [swapped[index], swapped[target]] = [swapped[target], swapped[index]];
-      const reordered = swapped.map((t, i) => ({ ...t, order: i }));
+      const now = new Date().toISOString();
+      const reordered = swapped.map((t, i) => ({ ...t, order: i, updatedAt: now }));
       void commit({ ...data, tabs: reordered }, makeChange('tab', 'ترتيب تبويبات'));
     },
 
@@ -137,11 +171,18 @@ export const useStore = create<StoreState>((set, get) => {
       const data = get().data;
       const tab = data.tabs.find((t) => t.id === tabId);
       if (!tab) return;
+      const now = new Date().toISOString();
       void commit(
         {
           ...data,
           tabs: data.tabs.map((t) =>
-            t.id === tabId ? { ...t, extraFields: [...t.extraFields, { id: uid(), name: clean, type: 'text' as const }] } : t,
+            t.id === tabId
+              ? {
+                  ...t,
+                  extraFields: [...t.extraFields, { id: uid(), name: clean, type: 'text' as const }],
+                  updatedAt: now,
+                }
+              : t,
           ),
         },
         makeChange('tab', `إضافة حقل: ${clean}`, tabId),
@@ -150,11 +191,14 @@ export const useStore = create<StoreState>((set, get) => {
 
     removeExtraField: (tabId, fieldId) => {
       const data = get().data;
+      const now = new Date().toISOString();
       void commit(
         {
           ...data,
           tabs: data.tabs.map((t) =>
-            t.id === tabId ? { ...t, extraFields: t.extraFields.filter((f) => f.id !== fieldId) } : t,
+            t.id === tabId
+              ? { ...t, extraFields: t.extraFields.filter((f) => f.id !== fieldId), updatedAt: now }
+              : t,
           ),
         },
         makeChange('tab', 'حذف حقل', tabId),
@@ -197,8 +241,10 @@ export const useStore = create<StoreState>((set, get) => {
       const item = data.items.find((i) => i.id === id);
       if (!item) return;
       const tab = data.tabs.find((t) => t.id === item.tabId);
+      const now = new Date().toISOString();
+      const tombstones = stamps(...(data.tombstones ?? []), { id: item.id, kind: 'item', at: now });
       void commit(
-        { ...data, items: data.items.filter((i) => i.id !== id) },
+        { ...data, items: data.items.filter((i) => i.id !== id), tombstones },
         makeChange('delete', `حذف: ${tab?.name || ''}`, item.tabId, id),
       );
     },
@@ -209,27 +255,43 @@ export const useStore = create<StoreState>((set, get) => {
     },
 
     replaceData: (incoming) => {
+      const previous = get().data;
       const migrated = migrateData(incoming);
       const safe: AppData = {
         version: migrated.version,
-        settings: { ...get().data.settings, ...migrated.settings },
+        settings: { ...previous.settings, ...migrated.settings },
         tabs: Array.isArray(migrated.tabs) ? migrated.tabs : [],
         items: Array.isArray(migrated.items) ? migrated.items : [],
         changeLog: Array.isArray(migrated.changeLog) ? migrated.changeLog : [],
       };
+      // A restore is authoritative: bring back what it contains, remove the rest.
+      const tabIds = new Set(safe.tabs.map((t) => t.id));
+      const itemIds = new Set(safe.items.map((i) => i.id));
+      const now = new Date().toISOString();
+      const kept = [...(previous.tombstones ?? []), ...(migrated.tombstones ?? [])].filter((t) =>
+        t.kind === 'tab' ? !tabIds.has(t.id) : !itemIds.has(t.id),
+      );
+      const removed: Tombstone[] = [
+        ...previous.tabs.filter((t) => !tabIds.has(t.id)).map((t) => ({ id: t.id, kind: 'tab' as const, at: now })),
+        ...previous.items.filter((i) => !itemIds.has(i.id)).map((i) => ({ id: i.id, kind: 'item' as const, at: now })),
+      ];
+      safe.tombstones = stamps(...kept, ...removed);
       void commit(safe, makeChange('restore', 'استعادة'));
       set({ currentTab: 'overview' });
     },
 
     syncNow: async () => {
+      const shared = await flushShared();
       const ok = await flush(true);
       const message = getSyncStatus().message;
       set({
         toast: ok
           ? message || 'تم الحفظ'
-          : message || 'خطأ — إعادة',
+          : shared
+            ? 'تمت المزامنة — البريد خطأ'
+            : message || 'خطأ — إعادة',
       });
-      return ok;
+      return ok || shared;
     },
   };
 });

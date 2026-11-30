@@ -3,6 +3,7 @@ dist/
 .env
 .env.local
 server/smtp-config.local.mjs
+server/shared-state.local.json
 playwright-report/
 test-results/
 *.log

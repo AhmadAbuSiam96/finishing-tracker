@@ -11,6 +11,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.12",
     "dexie": "^4.0.10",
     "docx": "^9.5.1",
     "html2canvas": "^1.4.1",

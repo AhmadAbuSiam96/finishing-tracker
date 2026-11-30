@@ -22,6 +22,7 @@ export interface Tab {
   kind: TabKind;
   fieldLabels: FieldLabels;
   extraFields: ExtraField[];
+  updatedAt?: string;
 }
 
 export interface Item {
@@ -46,6 +47,13 @@ export interface ChangeLog {
   summary: string;
 }
 
+/** Deletion marker so another device cannot bring a deleted tab/item back. */
+export interface Tombstone {
+  id: string;
+  kind: 'tab' | 'item';
+  at: string;
+}
+
 export interface Settings {
   currency: string;
   dateFormat: string;
@@ -60,6 +68,7 @@ export interface AppData {
   tabs: Tab[];
   items: Item[];
   changeLog: ChangeLog[];
+  tombstones?: Tombstone[];
 }
 
 export interface BackupMeta {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useStore } from './store';
 import { SyncBadge } from './components/SyncBadge';
+import { LiveBadge } from './components/LiveBadge';
 import { TabBar } from './components/TabBar';
 import { Overview } from './components/Overview';
 import { TabView } from './components/TabView';
@@ -40,7 +41,10 @@ export default function App() {
       <header className="app-header">
         <div className="brand">
           <h1>التشطيب</h1>
-          <SyncBadge />
+          <div className="brand-status">
+            <SyncBadge />
+            <LiveBadge />
+          </div>
         </div>
         <div className="header-actions">
           <button onClick={() => void syncNow()} title="حفظ">💾 <span>مزامنة</span></button>

@@ -130,6 +130,19 @@ h1, h2, h3 { margin: 0; line-height: 1.35; }
 .sync-offline .dot { background: var(--muted); }
 .sync-badge small { font-size: 12px; }
 
+.brand-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.live-badge .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.live-live .dot { background: var(--good); }
+.live-connecting .dot { background: var(--warn); }
+.live-error .dot { background: var(--bad); }
+
 .tabbar {
   display: flex;
   gap: 10px;
