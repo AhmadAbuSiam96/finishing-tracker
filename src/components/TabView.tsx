@@ -13,7 +13,7 @@ export function TabView({ tabId }: Props) {
   const deleteItem = useStore((s) => s.deleteItem);
   const tab = data.tabs.find((t) => t.id === tabId);
 
-  if (!tab) return <div className="panel">التبويب غير موجود.</div>;
+  if (!tab) return <div className="panel">لا تبويب</div>;
   const items = data.items
     .filter((i) => i.tabId === tab.id)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -36,7 +36,7 @@ export function TabView({ tabId }: Props) {
           {tab.extraFields.map((f) => <span key={f.id}>{f.name}</span>)}
           <span />
         </div>
-        {items.length === 0 && <p className="empty">لا توجد عناصر بعد — اضغط «إضافة عنصر».</p>}
+        {items.length === 0 && <p className="empty">لا عناصر — أضف عنصراً</p>}
         {items.map((item) => (
           <div className="item-row" key={item.id}>
             <input
@@ -71,8 +71,8 @@ export function TabView({ tabId }: Props) {
                 onChange={(e) => updateItem(item.id, { extras: { ...item.extras, [f.id]: e.target.value } })}
               />
             ))}
-            <button className="icon-btn danger" title="حذف العنصر" onClick={() => {
-              if (window.confirm('حذف هذا العنصر؟')) deleteItem(item.id);
+            <button className="icon-btn danger" title="حذف" onClick={() => {
+              if (window.confirm('حذف؟')) deleteItem(item.id);
             }}>🗑</button>
           </div>
         ))}

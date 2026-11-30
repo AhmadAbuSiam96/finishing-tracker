@@ -22,7 +22,7 @@ describe('SMTP report', () => {
     expect(report.text).toContain('600.00 د.أ');
     expect(report.text).not.toContain('مدفوعات المتعهد');
     expect(report.html).toContain('عظم');
-    expect(report.html).toContain('النسخة الاحتياطية محفوظة محلياً');
+    expect(report.html).toContain('نسخة محلية');
   });
 
   it('escapes HTML coming from tab names and notes', () => {
@@ -31,6 +31,6 @@ describe('SMTP report', () => {
 
   it('uses the hardcoded recipient', () => {
     expect(NOTIFY_EMAIL).toBe('ahmad.abu.siam.pro@gmail.com');
-    expect(buildReport(fixture(), null).subject).toContain('تقرير التشطيب');
+    expect(buildReport(fixture(), null).subject).toContain('تقرير تشطيب');
   });
 });

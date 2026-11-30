@@ -24,21 +24,21 @@ function table(rows: string[][]): Table {
 
 export async function exportWord(data: AppData): Promise<void> {
   const children: Array<Paragraph | Table> = [];
-  children.push(p('متتبع تكاليف التشطيب - الأردن', true, 32));
-  children.push(p(`تاريخ التصدير: ${formatDate(new Date().toISOString().slice(0, 10))}`));
+  children.push(p('تشطيب - الأردن', true, 32));
+  children.push(p(`تاريخ: ${formatDate(new Date().toISOString().slice(0, 10))}`));
   children.push(p(' '));
-  children.push(p('الملخص', true, 28));
+  children.push(p('ملخص', true, 28));
   children.push(table([
-    ['البند', 'القيمة'],
-    ['إجمالي تكاليف التشطيب', String(regularCost(data))],
-    ['المبلغ المرسل للمتعهد', String(aliSentTotal(data))],
-    ['رصيد المتعهد (المرسل - التكاليف)', String(aliBalance(data))],
-    ['الإجمالي العام', String(grandTotal(data))],
+    ['بند', 'قيمة'],
+    ['تكاليف', String(regularCost(data))],
+    ['مرسل', String(aliSentTotal(data))],
+    ['رصيد', String(aliBalance(data))],
+    ['إجمالي', String(grandTotal(data))],
   ]));
   children.push(p(' '));
-  children.push(p('التبويبات', true, 28));
+  children.push(p('تبويبات', true, 28));
   children.push(table([
-    ['التبويب', 'عدد العناصر', 'المجموع'],
+    ['تبويب', 'عدد', 'مجموع'],
     ...overviewRows(data).map((r) => [r.name, String(r.count), String(r.total)]),
   ]));
 
@@ -51,7 +51,7 @@ export async function exportWord(data: AppData): Promise<void> {
         .filter((i) => i.tabId === tab.id)
         .sort((a, b) => (a.date < b.date ? -1 : 1))
         .map((i) => [formatDate(i.date), String(i.cost || 0), i.note, ...tab.extraFields.map((f) => i.extras[f.id] || '')]),
-      ['الإجمالي', String(tabTotal(data.items, tab.id)), '', ...tab.extraFields.map(() => '')],
+      ['إجمالي', String(tabTotal(data.items, tab.id)), '', ...tab.extraFields.map(() => '')],
     ]));
   }
 

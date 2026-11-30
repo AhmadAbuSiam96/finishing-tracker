@@ -83,15 +83,15 @@ export const useStore = create<StoreState>((set, get) => {
       const id = uid();
       const tab: Tab = {
         id,
-        name: `تبويب جديد ${order + 1}`,
+        name: `تبويب ${order + 1}`,
         color: '#2563eb',
         icon: '📁',
         order,
         kind: 'normal',
-        fieldLabels: { date: 'التاريخ', cost: 'المبلغ (د.أ)', note: 'الملاحظة' },
+        fieldLabels: { date: 'تاريخ', cost: 'مبلغ', note: 'ملاحظة' },
         extraFields: [],
       };
-      void commit({ ...data, tabs: [...data.tabs, tab] }, makeChange('tab', `إنشاء تبويب: ${tab.name}`, id));
+      void commit({ ...data, tabs: [...data.tabs, tab] }, makeChange('tab', `إضافة تبويب: ${tab.name}`, id));
       set({ currentTab: id });
     },
 
@@ -101,7 +101,7 @@ export const useStore = create<StoreState>((set, get) => {
       if (!tab) return;
       void commit(
         { ...data, tabs: data.tabs.map((t) => (t.id === id ? { ...t, ...patch } : t)) },
-        makeChange('tab', `تعديل التبويب: ${tab.name}`, id),
+        makeChange('tab', `تعديل: ${tab.name}`, id),
       );
     },
 
@@ -114,7 +114,7 @@ export const useStore = create<StoreState>((set, get) => {
         .map((t, i) => ({ ...t, order: i }));
       void commit(
         { ...data, tabs: nextTabs, items: data.items.filter((i) => i.tabId !== id) },
-        makeChange('tab', `حذف التبويب: ${tab.name}`),
+        makeChange('tab', `حذف: ${tab.name}`),
       );
       if (get().currentTab === id) set({ currentTab: 'overview' });
     },
@@ -128,7 +128,7 @@ export const useStore = create<StoreState>((set, get) => {
       const swapped = [...list];
       [swapped[index], swapped[target]] = [swapped[target], swapped[index]];
       const reordered = swapped.map((t, i) => ({ ...t, order: i }));
-      void commit({ ...data, tabs: reordered }, makeChange('tab', 'تغيير ترتيب التبويبات'));
+      void commit({ ...data, tabs: reordered }, makeChange('tab', 'ترتيب تبويبات'));
     },
 
     addExtraField: (tabId, name) => {
@@ -157,7 +157,7 @@ export const useStore = create<StoreState>((set, get) => {
             t.id === tabId ? { ...t, extraFields: t.extraFields.filter((f) => f.id !== fieldId) } : t,
           ),
         },
-        makeChange('tab', 'حذف حقل إضافي', tabId),
+        makeChange('tab', 'حذف حقل', tabId),
       );
     },
 
@@ -175,7 +175,7 @@ export const useStore = create<StoreState>((set, get) => {
         createdAt: now,
         updatedAt: now,
       };
-      void commit({ ...data, items: [...data.items, item] }, makeChange('add', `إضافة عنصر في: ${tab?.name || ''}`, tabId, item.id));
+      void commit({ ...data, items: [...data.items, item] }, makeChange('add', `إضافة: ${tab?.name || ''}`, tabId, item.id));
     },
 
     updateItem: (id, patch) => {
@@ -188,7 +188,7 @@ export const useStore = create<StoreState>((set, get) => {
           ...data,
           items: data.items.map((i) => (i.id === id ? { ...i, ...patch, updatedAt: new Date().toISOString() } : i)),
         },
-        makeChange('edit', `تعديل عنصر في: ${tab?.name || ''}`, item.tabId, id),
+        makeChange('edit', `تعديل: ${tab?.name || ''}`, item.tabId, id),
       );
     },
 
@@ -199,13 +199,13 @@ export const useStore = create<StoreState>((set, get) => {
       const tab = data.tabs.find((t) => t.id === item.tabId);
       void commit(
         { ...data, items: data.items.filter((i) => i.id !== id) },
-        makeChange('delete', `حذف عنصر من: ${tab?.name || ''}`, item.tabId, id),
+        makeChange('delete', `حذف: ${tab?.name || ''}`, item.tabId, id),
       );
     },
 
     updateSettings: (patch) => {
       const data = get().data;
-      void commit({ ...data, settings: { ...data.settings, ...patch } }, makeChange('settings', 'تعديل الإعدادات'));
+      void commit({ ...data, settings: { ...data.settings, ...patch } }, makeChange('settings', 'تعديل إعدادات'));
     },
 
     replaceData: (incoming) => {
@@ -215,9 +215,9 @@ export const useStore = create<StoreState>((set, get) => {
         settings: { ...get().data.settings, ...migrated.settings },
         tabs: Array.isArray(migrated.tabs) ? migrated.tabs : [],
         items: Array.isArray(migrated.items) ? migrated.items : [],
-        changeLog: Array.isArray(incoming.changeLog) ? incoming.changeLog : [],
+        changeLog: Array.isArray(migrated.changeLog) ? migrated.changeLog : [],
       };
-      void commit(safe, makeChange('restore', 'استعادة نسخة احتياطية'));
+      void commit(safe, makeChange('restore', 'استعادة'));
       set({ currentTab: 'overview' });
     },
 
@@ -226,8 +226,8 @@ export const useStore = create<StoreState>((set, get) => {
       const message = getSyncStatus().message;
       set({
         toast: ok
-          ? message || 'تم الحفظ والإرسال الآن'
-          : message || 'تعذر الإرسال — ستتم إعادة المحاولة تلقائياً',
+          ? message || 'تم الحفظ'
+          : message || 'خطأ — إعادة',
       });
       return ok;
     },

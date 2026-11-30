@@ -33,17 +33,17 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toast, setToast]);
 
-  if (!ready) return <div className="loading">جاري التحميل...</div>;
+  if (!ready) return <div className="loading">تحميل...</div>;
 
   return (
     <div className="app">
       <header className="app-header">
         <div className="brand">
-          <h1>متتبع تكاليف التشطيب</h1>
+          <h1>التشطيب</h1>
           <SyncBadge />
         </div>
         <div className="header-actions">
-          <button onClick={() => void syncNow()} title="حفظ وإرسال الآن">💾 <span>مزامنة</span></button>
+          <button onClick={() => void syncNow()} title="حفظ">💾 <span>مزامنة</span></button>
           <button onClick={() => setExportOpen(true)} title="تصدير">⬇️ <span>تصدير</span></button>
           <button onClick={() => setRestoreOpen(true)} title="استعادة">♻️ <span>استعادة</span></button>
           <button onClick={() => setSettingsOpen(true)} title="الإعدادات">⚙️ <span>إعدادات</span></button>

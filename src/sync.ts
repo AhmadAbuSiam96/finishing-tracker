@@ -88,7 +88,7 @@ export function scheduleSync(change: ChangeLog, delay = 12000) {
   writePending(change);
   if (timer) clearTimeout(timer);
   timer = setTimeout(() => void flush(), delay);
-  emit({ state: 'saving', message: 'سيتم الحفظ والإرسال بعد قليل' });
+  emit({ state: 'saving', message: 'انتظار حفظ' });
 }
 
 async function callApi(report: ReturnType<typeof buildReport>): Promise<{ ok?: boolean; mock?: boolean; error?: string }> {
@@ -97,16 +97,16 @@ async function callApi(report: ReturnType<typeof buildReport>): Promise<{ ok?: b
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ report }),
   });
-  if (!res.ok) throw new Error(`فشل الاتصال بالخادم (${res.status})`);
+  if (!res.ok) throw new Error(`خطأ خادم (${res.status})`);
   const json = (await res.json()) as { ok?: boolean; mock?: boolean; error?: string };
-  if (json.ok === false) throw new Error(String(json.error || 'فشل إرسال التقرير'));
+  if (json.ok === false) throw new Error(String(json.error || 'فشل إرسال'));
   return json;
 }
 
 export async function flush(now = false): Promise<boolean> {
   if (inFlight || !getData) return false;
   if (navigator.onLine === false) {
-    emit({ state: 'offline', message: 'لا يوجد اتصال — التغييرات محفوظة محلياً وستُرسل لاحقاً' });
+    emit({ state: 'offline', message: 'بدون اتصال — محفوظ' });
     return false;
   }
   if (now && retryTimer) {
@@ -128,10 +128,10 @@ export async function flush(now = false): Promise<boolean> {
     writePending(null);
     retries = 0;
     const message = !emailAllowed
-      ? 'تم الحفظ محلياً — تم تجاوز الإيميل (الحد اليومي)'
+      ? 'محفوظ — حد البريد'
       : mock
-        ? 'تم الحفظ محلياً — الإيميل مُسجّل في console فقط (أضف App Password)'
-        : 'تم الحفظ محلياً وإرسال التقرير إلى البريد';
+        ? 'محفوظ — أضف App Password'
+        : 'محفوظ + مرسل';
     emit({ state: 'saved', at: new Date().toISOString(), message });
     return true;
   } catch (error) {

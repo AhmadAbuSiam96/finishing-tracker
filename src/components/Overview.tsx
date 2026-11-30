@@ -21,32 +21,32 @@ export function Overview({ onOpenTab }: Props) {
     <section className="overview">
       <div className="cards">
         <div className="card balance" data-negative={balance < 0}>
-          <span className="card-label">رصيد المتعهد (المرسل − التكاليف)</span>
+          <span className="card-label">رصيد</span>
           <strong>{formatMoney(balance, currency)}</strong>
-          <small>{balance >= 0 ? 'كاش متبقٍ مع المتعهد' : 'المتعهد صرف من جيبه'}</small>
+          <small>{balance >= 0 ? 'متبقي' : 'عجز'}</small>
         </div>
         <div className="card">
-          <span className="card-label">إجمالي تكاليف التشطيب</span>
+          <span className="card-label">تكاليف</span>
           <strong>{formatMoney(regularCost(data), currency)}</strong>
-          <small>كل التبويبات العادية</small>
+          <small>تبويبات</small>
         </div>
         <div className="card">
-          <span className="card-label">المبلغ المرسل للمتعهد</span>
+          <span className="card-label">مرسل</span>
           <strong>{formatMoney(aliSentTotal(data), currency)}</strong>
-          <small>من تبويب «متعهد»</small>
+          <small>متعهد</small>
         </div>
         <div className="card">
-          <span className="card-label">الإجمالي العام</span>
+          <span className="card-label">إجمالي</span>
           <strong>{formatMoney(grandTotal(data), currency)}</strong>
-          <small>مجموع كل التبويبات</small>
+          <small>الكل</small>
         </div>
       </div>
 
       <div className="panel">
-        <h2>ملخص التبويبات</h2>
+        <h2>تبويبات</h2>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>التبويب</th><th>عدد العناصر</th><th>المجموع</th></tr></thead>
+            <thead><tr><th>تبويب</th><th>عدد</th><th>مجموع</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} onClick={() => onOpenTab(r.id)} className="clickable">
@@ -61,9 +61,9 @@ export function Overview({ onOpenTab }: Props) {
       </div>
 
       <div className="panel">
-        <h2>آخر النشاطات</h2>
+        <h2>نشاط</h2>
         {activity.length === 0 ? (
-          <p className="muted">لا يوجد نشاط بعد. أضف عنصراً في أي تبويب.</p>
+          <p className="muted">لا يوجد نشاط</p>
         ) : (
           <ul className="activity">
             {activity.map((a) => (
@@ -76,7 +76,7 @@ export function Overview({ onOpenTab }: Props) {
           </ul>
         )}
       </div>
-      <p className="foot-note">التاريخ المعروض بصيغة {formatDate('2026-01-02')} · العملة {currency}</p>
+      <p className="foot-note">تاريخ {formatDate('2026-01-02')} · عملة {currency}</p>
     </section>
   );
 }

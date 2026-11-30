@@ -23,12 +23,12 @@ export function RestoreDialog({ onClose }: Props) {
   }, []);
 
   async function restore(b: BackupMeta) {
-    if (!window.confirm(`استعادة النسخة ${b.name}؟ سيتم استبدال البيانات الحالية.`)) return;
+    if (!window.confirm(`استعادة ${b.name}؟ سيُستبدل الحالي.`)) return;
     setBusy(true);
     try {
       const data = await getBackup(b.id);
       replaceData(data);
-      setToast('تمت الاستعادة وسيتم حفظ نسخة جديدة محلياً');
+      setToast('تمت الاستعادة');
       onClose();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -56,11 +56,11 @@ export function RestoreDialog({ onClose }: Props) {
     <div className="backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
-          <h2>استعادة نسخة احتياطية</h2>
+          <h2>استعادة</h2>
           <button className="icon-btn" onClick={onClose}>✕</button>
         </div>
         {error && <p className="error">{error}</p>}
-        {backups.length === 0 && !error && <p className="muted">لا توجد نسخة محلية بعد — سيتم إنشاء نسخة بعد أول تغيير أو بضغط «مزامنة».</p>}
+        {backups.length === 0 && !error && <p className="muted">لا نسخ — مزامنة للبدء</p>}
         <ul className="backups">
           {backups.map((b) => (
             <li key={b.id}>
@@ -70,7 +70,7 @@ export function RestoreDialog({ onClose }: Props) {
             </li>
           ))}
         </ul>
-        <p className="foot-note">تظهر آخر ٥٠ نسخة محفوظة في هذا المتصفح. نزّل النسخة احتفاظاً بها خارج الجهاز، واستخدم «استعادة» للرجوع إليها.</p>
+        <p className="foot-note">آخر ٥٠ نسخة محلياً — نزّل للاحتفاظ.</p>
       </div>
     </div>
   );

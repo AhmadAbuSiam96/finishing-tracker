@@ -25,10 +25,10 @@ export function ExportMenu({ onClose }: Props) {
         const { exportPdf } = await import('../export/pdf');
         await exportPdf(data);
       }
-      setToast(`تم إنشاء ملف ${kind.toUpperCase()}`);
+      setToast(`تم ${kind.toUpperCase()}`);
       onClose();
     } catch (err) {
-      setToast(`فشل التصدير: ${err instanceof Error ? err.message : String(err)}`);
+      setToast(`فشل: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setBusy('');
     }
@@ -38,10 +38,10 @@ export function ExportMenu({ onClose }: Props) {
     <div className="backdrop" onClick={onClose}>
       <div className="modal small" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
-          <h2>تصدير البيانات</h2>
+          <h2>تصدير</h2>
           <button className="icon-btn" onClick={onClose}>✕</button>
         </div>
-        <p className="muted">سيتضمن الملف الملخص وكل التبويبات والتواريخ والملاحظات.</p>
+        <p className="muted">ملخص + تبويبات + تواريخ.</p>
         <button className="wide" disabled={!!busy} onClick={() => void run('excel')}>📊 Excel {busy === 'excel' ? '...' : ''}</button>
         <button className="wide" disabled={!!busy} onClick={() => void run('word')}>📄 Word {busy === 'word' ? '...' : ''}</button>
         <button className="wide" disabled={!!busy} onClick={() => void run('pdf')}>🧾 PDF {busy === 'pdf' ? '...' : ''}</button>

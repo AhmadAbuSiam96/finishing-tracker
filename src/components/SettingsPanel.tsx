@@ -21,7 +21,7 @@ export function SettingsPanel({ onClose }: Props) {
     <div className="backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
-          <h2>الإعدادات والتخصيص</h2>
+          <h2>إعدادات</h2>
           <button className="icon-btn" onClick={onClose}>✕</button>
         </div>
 
@@ -36,21 +36,21 @@ export function SettingsPanel({ onClose }: Props) {
           </label>
           <label className="check">
             <input type="checkbox" checked={data.settings.emailCap} onChange={(e) => updateSettings({ emailCap: e.target.checked })} />
-            تحديد عدد رسائل البريد يومياً (حماية من حد Gmail)
+            حد البريد يومياً
           </label>
         </section>
 
         <section className="settings-section">
-          <h3>الإيميل والنسخ</h3>
+          <h3>بريد ونسخ</h3>
           <p className="muted">
-            يُرسل التقرير إلى <b>{NOTIFY_EMAIL}</b> عبر Gmail SMTP بكلمة مرور التطبيق المُثبّتة، بدون أي تسجيل دخول داخل التطبيق.
-            النسخ الاحتياطية تُحفظ محلياً ويمكن تنزيلها من زر «استعادة».
+            إرسال إلى <b>{NOTIFY_EMAIL}</b> عبر SMTP — بلا دخول.
+            نسخ محلية — تنزيل من «استعادة».
           </p>
         </section>
 
         <section className="settings-section">
           <h3>التبويبات</h3>
-          <p className="muted"> غيّر الاسم واللون والأيقونة وأسماء الأعمدة لكل تبويب على حدة. التبويبات الخاصة بالمتعهد لا تُحذف.</p>
+          <p className="muted">تخصيص الاسم واللون والأيقونة والعناوين. تبويب متعهد لا يُحذف.</p>
           {sortedTabs(data).map((tab) => (
             <details className="tab-settings" key={tab.id}>
               <summary><span className="dot-color" style={{ background: tab.color }} /> {tab.icon} {tab.name}</summary>
@@ -58,12 +58,12 @@ export function SettingsPanel({ onClose }: Props) {
                 <label>الاسم<input type="text" value={tab.name} onChange={(e) => updateTab(tab.id, { name: e.target.value })} /></label>
                 <label>اللون<input type="color" value={tab.color} onChange={(e) => updateTab(tab.id, { color: e.target.value })} /></label>
                 <label>الأيقونة<input type="text" value={tab.icon} onChange={(e) => updateTab(tab.id, { icon: e.target.value })} /></label>
-                <label>عنوان التاريخ<input type="text" value={tab.fieldLabels.date} onChange={(e) => updateTab(tab.id, { fieldLabels: { ...tab.fieldLabels, date: e.target.value } })} /></label>
-                <label>عنوان المبلغ<input type="text" value={tab.fieldLabels.cost} onChange={(e) => updateTab(tab.id, { fieldLabels: { ...tab.fieldLabels, cost: e.target.value } })} /></label>
-                <label>عنوان الملاحظة<input type="text" value={tab.fieldLabels.note} onChange={(e) => updateTab(tab.id, { fieldLabels: { ...tab.fieldLabels, note: e.target.value } })} /></label>
+                <label>تاريخ<input type="text" value={tab.fieldLabels.date} onChange={(e) => updateTab(tab.id, { fieldLabels: { ...tab.fieldLabels, date: e.target.value } })} /></label>
+                <label>مبلغ<input type="text" value={tab.fieldLabels.cost} onChange={(e) => updateTab(tab.id, { fieldLabels: { ...tab.fieldLabels, cost: e.target.value } })} /></label>
+                <label>ملاحظة<input type="text" value={tab.fieldLabels.note} onChange={(e) => updateTab(tab.id, { fieldLabels: { ...tab.fieldLabels, note: e.target.value } })} /></label>
               </div>
               <div className="extra-fields">
-                <strong>حقول إضافية (نص)</strong>
+                <strong>حقول إضافية</strong>
                 {tab.extraFields.map((f) => (
                   <div className="inline" key={f.id}>
                     <span>{f.name}</span>
@@ -73,7 +73,7 @@ export function SettingsPanel({ onClose }: Props) {
                 <div className="inline">
                   <input
                     type="text"
-                    placeholder="اسم حقل جديد"
+                    placeholder="حقل جديد"
                     value={extraNames[tab.id] || ''}
                     onChange={(e) => setExtraNames({ ...extraNames, [tab.id]: e.target.value })}
                   />
@@ -81,16 +81,16 @@ export function SettingsPanel({ onClose }: Props) {
                 </div>
               </div>
               <div className="inline actions">
-                <button className="ghost" onClick={() => moveTab(tab.id, -1)}>↑ لأعلى</button>
-                <button className="ghost" onClick={() => moveTab(tab.id, 1)}>↓ لأسفل</button>
+                <button className="ghost" onClick={() => moveTab(tab.id, -1)}>↑</button>
+                <button className="ghost" onClick={() => moveTab(tab.id, 1)}>↓</button>
                 {tab.kind === 'normal' && (
-                  <button className="ghost danger-text" onClick={() => { if (window.confirm(`حذف تبويب «${tab.name}» وكل عناصره؟`)) deleteTab(tab.id); }}>حذف التبويب</button>
+                  <button className="ghost danger-text" onClick={() => { if (window.confirm(`حذف «${tab.name}» وكل عناصره؟`)) deleteTab(tab.id); }}>حذف</button>
                 )}
               </div>
             </details>
           ))}
         </section>
-        <p className="foot-note">البيانات محفوظة في هذا المتصفح، وتُنشأ نسخة محلية بعد كل تغيير. نزّل النسخة من زر «استعادة» احتفاظاً بها خارج الجهاز.</p>
+        <p className="foot-note">بيانات محلية — نسخة بعد كل تغيير.</p>
       </div>
     </div>
   );

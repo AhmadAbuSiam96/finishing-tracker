@@ -1,9 +1,9 @@
 import type { AppData, FieldLabels, Tab } from './types';
 
 export const DEFAULT_LABELS: FieldLabels = {
-  date: 'التاريخ',
-  cost: 'المبلغ (د.أ)',
-  note: 'الملاحظة',
+  date: 'تاريخ',
+  cost: 'مبلغ',
+  note: 'ملاحظة',
 };
 
 export function uid(): string {
@@ -32,7 +32,7 @@ function tab(id: string, name: string, color: string, icon: string, order: numbe
 
 export function defaultData(): AppData {
   return {
-    version: 6,
+    version: 7,
     settings: {
       currency: 'JOD',
       dateFormat: 'dd/mm/yyyy',

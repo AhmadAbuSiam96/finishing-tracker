@@ -7,6 +7,7 @@ import type { AppData, Tab } from './types';
  * renames the visible «علي» labels to «المتعهد» without changing tab IDs.
  * Version 5 removes the old app PIN hash/salt because the app no longer locks.
  * Version 6 shortens the default tab names to keywords. Renamed tabs are kept.
+ * Version 7 shortens the default field labels and generated activity summaries.
  * Old items are always kept; user-created tabs are never deleted.
  */
 const LEGACY_TO_NEW: Record<string, string> = {
@@ -144,6 +145,44 @@ function migrateV5toV6(data: AppData): AppData {
   return { ...data, version: 6, tabs };
 }
 
+const OLD_FIELD_LABELS: Record<string, string> = {
+  'التاريخ': 'تاريخ',
+  'المبلغ (د.أ)': 'مبلغ',
+  'المبلغ': 'مبلغ',
+  'الملاحظة': 'ملاحظة',
+};
+
+const OLD_SUMMARIES: Array<[string, string]> = [
+  ['إنشاء تبويب:', 'إضافة تبويب:'],
+  ['تعديل التبويب:', 'تعديل:'],
+  ['حذف التبويب:', 'حذف:'],
+  ['تغيير ترتيب التبويبات', 'ترتيب تبويبات'],
+  ['حذف حقل إضافي', 'حذف حقل'],
+  ['إضافة عنصر في:', 'إضافة:'],
+  ['تعديل عنصر في:', 'تعديل:'],
+  ['حذف عنصر من:', 'حذف:'],
+  ['تعديل الإعدادات', 'تعديل إعدادات'],
+  ['استعادة نسخة احتياطية', 'استعادة'],
+  ['رصيد المتعهد', 'رصيد'],
+  ['تبويب جديد', 'تبويب'],
+];
+
+function migrateV6toV7(data: AppData): AppData {
+  const tabs = data.tabs.map((tab) => {
+    const labels = { ...tab.fieldLabels };
+    labels.date = OLD_FIELD_LABELS[labels.date] ?? labels.date;
+    labels.cost = OLD_FIELD_LABELS[labels.cost] ?? labels.cost;
+    labels.note = OLD_FIELD_LABELS[labels.note] ?? labels.note;
+    return { ...tab, fieldLabels: labels };
+  });
+  const changeLog = data.changeLog.map((log) => {
+    let summary = log.summary;
+    for (const [from, to] of OLD_SUMMARIES) summary = summary.split(from).join(to);
+    return summary === log.summary ? log : { ...log, summary };
+  });
+  return { ...data, version: 7, tabs, changeLog };
+}
+
 export function migrateData(data: AppData): AppData {
   let current = data;
   if (current.version < 2) current = migrateV1toV2(current);
@@ -151,5 +190,6 @@ export function migrateData(data: AppData): AppData {
   if (current.version < 4) current = migrateV3toV4(current);
   if (current.version < 5) current = migrateV4toV5(current);
   if (current.version < 6) current = migrateV5toV6(current);
+  if (current.version < 7) current = migrateV6toV7(current);
   return current;
 }

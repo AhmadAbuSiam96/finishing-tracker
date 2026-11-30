@@ -26,17 +26,17 @@ function table(headers: string[], rows: Array<Array<string | number>>): string {
 function reportHtml(data: AppData): string {
   const parts: string[] = [];
   parts.push('<div style="font-family:Tahoma,Arial,sans-serif;color:#0f172a;direction:rtl;text-align:right;">');
-  parts.push('<h1 style="font-size:22px;margin:0 0 6px;">متتبع تكاليف التشطيب - الأردن</h1>');
-  parts.push(`<p style="font-size:12px;color:#475569;margin:0 0 14px;">تاريخ التصدير: ${esc(formatDate(new Date().toISOString().slice(0, 10)))}</p>`);
-  parts.push('<h2 style="font-size:16px;margin:10px 0;">الملخص</h2>');
-  parts.push(table(['البند', 'القيمة'], [
-    ['إجمالي تكاليف التشطيب', regularCost(data)],
-    ['المبلغ المرسل للمتعهد', aliSentTotal(data)],
-    ['رصيد المتعهد (المرسل - التكاليف)', aliBalance(data)],
-    ['الإجمالي العام', grandTotal(data)],
+  parts.push('<h1 style="font-size:22px;margin:0 0 6px;">تشطيب - الأردن</h1>');
+  parts.push(`<p style="font-size:12px;color:#475569;margin:0 0 14px;">تاريخ: ${esc(formatDate(new Date().toISOString().slice(0, 10)))}</p>`);
+  parts.push('<h2 style="font-size:16px;margin:10px 0;">ملخص</h2>');
+  parts.push(table(['بند', 'قيمة'], [
+    ['تكاليف', regularCost(data)],
+    ['مرسل', aliSentTotal(data)],
+    ['رصيد', aliBalance(data)],
+    ['إجمالي', grandTotal(data)],
   ]));
-  parts.push('<h2 style="font-size:16px;margin:10px 0;">التبويبات</h2>');
-  parts.push(table(['التبويب', 'عدد العناصر', 'المجموع'], overviewRows(data).map((r) => [r.name, r.count, r.total])));
+  parts.push('<h2 style="font-size:16px;margin:10px 0;">تبويبات</h2>');
+  parts.push(table(['تبويب', 'عدد', 'مجموع'], overviewRows(data).map((r) => [r.name, r.count, r.total])));
   for (const tab of sortedTabs(data)) {
     parts.push(`<h2 style="font-size:16px;margin:14px 0 4px;color:${esc(tab.color)};">${esc(tab.icon)} ${esc(tab.name)}</h2>`);
     parts.push(table(
@@ -44,7 +44,7 @@ function reportHtml(data: AppData): string {
       [
         ...data.items.filter((i) => i.tabId === tab.id).sort((a, b) => (a.date < b.date ? -1 : 1))
           .map((i) => [formatDate(i.date), i.cost || 0, i.note, ...tab.extraFields.map((f) => i.extras[f.id] || '')]),
-        ['الإجمالي', tabTotal(data.items, tab.id), '', ...tab.extraFields.map(() => '')],
+        ['إجمالي', tabTotal(data.items, tab.id), '', ...tab.extraFields.map(() => '')],
       ],
     ));
   }

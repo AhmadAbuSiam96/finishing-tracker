@@ -18,11 +18,11 @@ test('tabs, items, overview totals and exports', async ({ page }) => {
   await expect(page.locator('.tab-total strong')).toContainText('12.50');
 
   await page.getByRole('button', { name: /الملخص/ }).first().click();
-  const costCard = page.locator('.card').filter({ hasText: 'إجمالي تكاليف التشطيب' }).locator('strong');
+  const costCard = page.locator('.card').filter({ hasText: 'تكاليف' }).locator('strong');
   await expect(costCard).toContainText('12.50');
 
   await page.getByTitle('تصدير').click();
-  await expect(page.getByRole('heading', { name: 'تصدير البيانات' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'تصدير' })).toBeVisible();
   const excelDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: /Excel/ }).click();
   expect((await excelDownload).suggestedFilename()).toMatch(/\.xlsx$/);
@@ -46,8 +46,8 @@ test('settings can rename a tab, change its labels and add a custom field', asyn
   const details = page.locator('.tab-settings').nth(2);
   await details.locator('summary').click();
   await details.locator('label').filter({ hasText: 'الاسم' }).locator('input').fill('قصارة محدثة');
-  await details.locator('label').filter({ hasText: 'عنوان المبلغ' }).locator('input').fill('القيمة');
-  await details.getByPlaceholder('اسم حقل جديد').fill('رقم الفاتورة');
+  await details.locator('label').filter({ hasText: /^مبلغ/ }).locator('input').fill('القيمة');
+  await details.getByPlaceholder('حقل جديد').fill('رقم الفاتورة');
   await details.getByRole('button', { name: 'إضافة حقل' }).click();
   await page.locator('.modal-head .icon-btn').click();
 
@@ -61,7 +61,7 @@ test('settings can rename a tab, change its labels and add a custom field', asyn
 
 test('restore applies a local backup', async ({ page }) => {
   const backup = {
-    version: 6,
+    version: 7,
     settings: { currency: 'JOD', dateFormat: 'dd/mm/yyyy', theme: 'light', lastSyncAt: null, emailCap: true },
     tabs: [{
       id: 'tab_plaster', name: 'نسخة قديمة', color: '#2563eb', icon: '🎨', order: 0,
@@ -86,7 +86,7 @@ test('restore applies a local backup', async ({ page }) => {
   await expect(page.locator('.backups li')).toHaveCount(1);
   await page.getByRole('button', { name: 'استعادة' }).last().click();
   await expect(page.locator('.tabbar')).toContainText('نسخة قديمة');
-  await expect(page.locator('.card').filter({ hasText: 'إجمالي تكاليف التشطيب' }).locator('strong')).toContainText('77.00');
+  await expect(page.locator('.card').filter({ hasText: 'تكاليف' }).locator('strong')).toContainText('77.00');
 });
 
 test('shows the requested default tab list', async ({ page }) => {
@@ -102,7 +102,7 @@ test('shows the requested default tab list', async ({ page }) => {
   await expect(page.locator('.tabbar')).not.toContainText('المبلغ المرسل للمتعهد');
   await expect(page.locator('.tabbar')).not.toContainText('المبلغ المرسل لعلي');
   await expect(page.locator('.tabbar')).not.toContainText('مدفوعات المتعهد');
-  await expect(page.locator('.card').first()).toContainText('رصيد المتعهد');
+  await expect(page.locator('.card').first()).toContainText('رصيد');
   await expect(page.locator('.tab-chip')).toHaveCount(names.length + 3);
   await expect(page.locator('.card')).toHaveCount(4);
 });

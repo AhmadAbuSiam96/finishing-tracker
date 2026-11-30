@@ -20,22 +20,22 @@ export function exportExcel(data: AppData): void {
   const used = new Set<string>();
 
   const overview: (string | number)[][] = [
-    ['متتبع تكاليف التشطيب - الأردن'],
-    ['تاريخ التصدير', formatDate(new Date().toISOString().slice(0, 10))],
+    ['تشطيب - الأردن'],
+    ['تاريخ', formatDate(new Date().toISOString().slice(0, 10))],
     [],
-    ['إجمالي تكاليف التشطيب', regularCost(data)],
-    ['المبلغ المرسل للمتعهد', aliSentTotal(data)],
-    ['رصيد المتعهد (المرسل - التكاليف)', aliBalance(data)],
-    ['الإجمالي العام لكل التبويبات', grandTotal(data)],
+    ['تكاليف', regularCost(data)],
+    ['مرسل', aliSentTotal(data)],
+    ['رصيد', aliBalance(data)],
+    ['إجمالي', grandTotal(data)],
     [],
-    ['التبويب', 'عدد العناصر', 'المجموع', 'النوع'],
+    ['تبويب', 'عدد', 'مجموع', 'نوع'],
   ];
   for (const row of overviewRows(data)) {
-    overview.push([row.name, row.count, row.total, row.kind === 'aliSent' ? 'مرسل للمتعهد' : 'عادي']);
+    overview.push([row.name, row.count, row.total, row.kind === 'aliSent' ? 'مرسل' : 'عادي']);
   }
   const overviewSheet = XLSX.utils.aoa_to_sheet(overview);
   overviewSheet['!cols'] = [{ wch: 34 }, { wch: 16 }, { wch: 18 }, { wch: 18 }];
-  XLSX.utils.book_append_sheet(wb, overviewSheet, safeSheetName('الملخص', used));
+  XLSX.utils.book_append_sheet(wb, overviewSheet, safeSheetName('ملخص', used));
 
   for (const tab of sortedTabs(data)) {
     const rows: (string | number)[][] = [];
@@ -45,7 +45,7 @@ export function exportExcel(data: AppData): void {
     for (const item of items) {
       rows.push([formatDate(item.date), Number(item.cost) || 0, item.note, ...tab.extraFields.map((f) => item.extras[f.id] || '')]);
     }
-    rows.push(['الإجمالي', tabTotal(data.items, tab.id), '', ...tab.extraFields.map(() => '')]);
+    rows.push(['إجمالي', tabTotal(data.items, tab.id), '', ...tab.extraFields.map(() => '')]);
     const ws = XLSX.utils.aoa_to_sheet(rows);
     ws['!cols'] = [{ wch: 14 }, { wch: 16 }, { wch: 40 }, ...tab.extraFields.map(() => ({ wch: 20 }))];
     XLSX.utils.book_append_sheet(wb, ws, safeSheetName(tab.name, used));

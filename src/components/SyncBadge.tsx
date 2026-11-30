@@ -3,11 +3,11 @@ import { getSyncStatus, subscribeSync, type SyncStatus } from '../sync';
 
 const LABELS: Record<SyncStatus['state'], string> = {
   idle: 'جاهز',
-  saving: 'سيُحفظ بعد قليل',
-  'saving-now': 'جاري الحفظ...',
-  saved: 'تم الحفظ محلياً',
-  error: 'تعذر الإرسال — إعادة المحاولة',
-  offline: 'بدون اتصال — محفوظ محلياً',
+  saving: 'انتظار',
+  'saving-now': 'حفظ...',
+  saved: 'محفوظ',
+  error: 'خطأ — إعادة',
+  offline: 'بدون اتصال',
 };
 
 export function SyncBadge() {
