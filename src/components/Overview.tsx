@@ -1,7 +1,7 @@
 import type { AppData } from '../types';
 import {
   aliBalance, aliSentTotal, formatDate, formatMoney,
-  grandTotal, overviewRows, recentActivity, regularCost,
+  overviewRows, recentActivity, regularCost,
 } from '../calculations';
 import { useStore } from '../store';
 
@@ -34,11 +34,6 @@ export function Overview({ onOpenTab }: Props) {
           <span className="card-label">مرسل</span>
           <strong>{formatMoney(aliSentTotal(data), currency)}</strong>
           <small>متعهد</small>
-        </div>
-        <div className="card">
-          <span className="card-label">إجمالي</span>
-          <strong>{formatMoney(grandTotal(data), currency)}</strong>
-          <small>الكل</small>
         </div>
       </div>
 

@@ -104,7 +104,8 @@ test('shows the requested default tab list', async ({ page }) => {
   await expect(page.locator('.tabbar')).not.toContainText('مدفوعات المتعهد');
   await expect(page.locator('.card').first()).toContainText('رصيد');
   await expect(page.locator('.tab-chip')).toHaveCount(names.length + 3);
-  await expect(page.locator('.card')).toHaveCount(4);
+  await expect(page.locator('.card')).toHaveCount(3);
+  await expect(page.locator('.cards')).not.toContainText('إجمالي');
 });
 
 test('local backup saves and lists it for restore', async ({ page }) => {
