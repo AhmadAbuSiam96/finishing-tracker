@@ -49,11 +49,16 @@ export function recentActivity(data: AppData, limit = 10) {
     .slice(0, limit);
 }
 
+/** Whole dinars only: the fraction is cut, not rounded (120.90 -> 120). */
+export function wholeMoney(value: number): number {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.trunc(n) : 0;
+}
+
 export function formatMoney(value: number, currency = 'JOD'): string {
   const n = new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number(value) || 0);
+    maximumFractionDigits: 0,
+  }).format(wholeMoney(value) || 0);
   return currency === 'JOD' ? `${n} د.أ` : `${n} ${currency}`;
 }
 

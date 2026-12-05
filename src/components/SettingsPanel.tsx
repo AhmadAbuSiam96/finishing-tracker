@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { useStore } from '../store';
-import { sortedTabs } from '../calculations';
+import { recentActivity, sortedTabs } from '../calculations';
 import { NOTIFY_EMAIL } from '../report';
 
 interface Props {
   onClose: () => void;
+  onExport: () => void;
+  onRestore: () => void;
 }
 
-export function SettingsPanel({ onClose }: Props) {
+export function SettingsPanel({ onClose, onExport, onRestore }: Props) {
   const data = useStore((s) => s.data);
   const updateTab = useStore((s) => s.updateTab);
   const deleteTab = useStore((s) => s.deleteTab);
@@ -16,13 +18,18 @@ export function SettingsPanel({ onClose }: Props) {
   const removeExtraField = useStore((s) => s.removeExtraField);
   const updateSettings = useStore((s) => s.updateSettings);
   const [extraNames, setExtraNames] = useState<Record<string, string>>({});
+  const activity = recentActivity(data, 20);
+  const tabName = (id?: string) => data.tabs.find((t) => t.id === id)?.name || '—';
 
   return (
     <div className="backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <h2>إعدادات</h2>
-          <button className="icon-btn" onClick={onClose}>✕</button>
+          <div className="modal-head-actions">
+            <button className="ghost back-btn" onClick={onClose}>→ رجوع</button>
+            <button className="icon-btn" onClick={onClose} aria-label="إغلاق">✕</button>
+          </div>
         </div>
 
         <section className="settings-section">
@@ -41,10 +48,13 @@ export function SettingsPanel({ onClose }: Props) {
         </section>
 
         <section className="settings-section">
-          <h3>بريد ونسخ</h3>
+          <h3>بيانات</h3>
+          <div className="inline actions">
+            <button className="ghost" onClick={onExport}>⬇️ تصدير</button>
+            <button className="ghost" onClick={onRestore}>♻️ استعادة</button>
+          </div>
           <p className="muted">
-            إرسال إلى <b>{NOTIFY_EMAIL}</b> عبر SMTP — بلا دخول.
-            نسخ محلية — تنزيل من «استعادة».
+            إرسال إلى <b>{NOTIFY_EMAIL}</b> عبر SMTP — بلا دخول. نسخ محلية متاحة من «استعادة».
           </p>
         </section>
 
@@ -90,6 +100,29 @@ export function SettingsPanel({ onClose }: Props) {
             </details>
           ))}
         </section>
+
+        <section className="settings-section">
+          <h3>نشاط</h3>
+          {activity.length === 0 ? (
+            <p className="muted">لا يوجد نشاط</p>
+          ) : (
+            <div className="table-wrap">
+              <table className="activity-table">
+                <thead><tr><th>تاريخ</th><th>نشاط</th><th>تبويب</th></tr></thead>
+                <tbody>
+                  {activity.map((a) => (
+                    <tr key={a.id}>
+                      <td className="nowrap">{new Date(a.at).toLocaleString('ar-JO', { dateStyle: 'short', timeStyle: 'short' })}</td>
+                      <td>{a.summary}</td>
+                      <td>{tabName(a.tabId)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
         <p className="foot-note">بيانات محلية — نسخة بعد كل تغيير.</p>
       </div>
     </div>

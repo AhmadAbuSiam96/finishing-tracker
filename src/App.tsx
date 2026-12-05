@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from './store';
 import { SyncBadge } from './components/SyncBadge';
 import { LiveBadge } from './components/LiveBadge';
@@ -8,6 +8,10 @@ import { TabView } from './components/TabView';
 import { SettingsPanel } from './components/SettingsPanel';
 import { ExportMenu } from './components/ExportMenu';
 import { RestoreDialog } from './components/RestoreDialog';
+import {
+  goBack, navState, parseView, pushView, replaceView,
+  type MenuName, type View,
+} from './navigation';
 
 export default function App() {
   const ready = useStore((s) => s.ready);
@@ -16,11 +20,9 @@ export default function App() {
   const toast = useStore((s) => s.toast);
   const setToast = useStore((s) => s.setToast);
   const hydrate = useStore((s) => s.hydrate);
-  const setCurrentTab = useStore((s) => s.setCurrentTab);
   const syncNow = useStore((s) => s.syncNow);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [exportOpen, setExportOpen] = useState(false);
-  const [restoreOpen, setRestoreOpen] = useState(false);
+  const [view, setView] = useState<View>({ kind: 'home' });
+  const initialized = useRef(false);
 
   useEffect(() => { void hydrate(); }, [hydrate]);
   useEffect(() => {
@@ -34,39 +36,122 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toast, setToast]);
 
+  const applyView = (next: View) => {
+    const store = useStore.getState();
+    if (next.kind === 'tab') {
+      if (store.data.tabs.some((t) => t.id === next.id)) {
+        store.setCurrentTab(next.id);
+        setView(next);
+        return;
+      }
+      store.setCurrentTab('overview');
+      setView({ kind: 'home' });
+      replaceView({ kind: 'home' });
+      return;
+    }
+    if (next.kind === 'home') {
+      store.setCurrentTab('overview');
+      setView(next);
+      return;
+    }
+    setView(next);
+  };
+
+  useEffect(() => {
+    if (!ready) return;
+    const onPop = () => applyView(parseView(window.location.hash));
+    if (!initialized.current) {
+      initialized.current = true;
+      const initial = parseView(window.location.hash);
+      if (!navState()) {
+        replaceView({ kind: 'home' });
+        if (initial.kind !== 'home') pushView(initial);
+      }
+      applyView(initial);
+    }
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+
+  /** Store-driven switches (add/delete/restore) keep the URL in step. */
+  useEffect(() => {
+    if (!ready || view.kind === 'menu') return;
+    const expected = currentTab === 'overview' ? 'home' : currentTab;
+    const actual = view.kind === 'home' ? 'home' : view.id;
+    if (expected === actual) return;
+    const next: View = currentTab === 'overview' ? { kind: 'home' } : { kind: 'tab', id: currentTab };
+    replaceView(next);
+    setView(next);
+  }, [currentTab, ready, view]);
+
+  const goTab = (id: string) => {
+    useStore.getState().setCurrentTab(id);
+    const next: View = { kind: 'tab', id };
+    pushView(next);
+    setView(next);
+  };
+
+  const openMenu = (menu: MenuName) => {
+    const next: View = { kind: 'menu', menu };
+    pushView(next);
+    setView(next);
+  };
+
+  const closeMenu = () => {
+    if (goBack()) return;
+    const fallback: View = currentTab === 'overview' ? { kind: 'home' } : { kind: 'tab', id: currentTab };
+    replaceView(fallback);
+    setView(fallback);
+  };
+
+  const addTab = () => {
+    useStore.getState().addTab();
+    const id = useStore.getState().currentTab;
+    const next: View = { kind: 'tab', id };
+    pushView(next);
+    setView(next);
+  };
+
   if (!ready) return <div className="loading">تحميل...</div>;
+
+  const menu = view.kind === 'menu' ? view.menu : null;
 
   return (
     <div className="app">
       <header className="app-header">
         <div className="brand">
-          <h1>التشطيب</h1>
+          <h1>تشطيب بيت ابراهيم ابو صيام البحيرة</h1>
           <div className="brand-status">
             <SyncBadge />
             <LiveBadge />
           </div>
         </div>
         <div className="header-actions">
-          <button onClick={() => void syncNow()} title="حفظ">💾 <span>مزامنة</span></button>
-          <button onClick={() => setExportOpen(true)} title="تصدير">⬇️ <span>تصدير</span></button>
-          <button onClick={() => setRestoreOpen(true)} title="استعادة">♻️ <span>استعادة</span></button>
-          <button onClick={() => setSettingsOpen(true)} title="الإعدادات">⚙️ <span>إعدادات</span></button>
+          <button onClick={() => void syncNow()} title="حفظ">💾 <span>تحديث</span></button>
+          <button onClick={() => openMenu('settings')} title="الإعدادات">⚙️ <span>إعدادات</span></button>
         </div>
       </header>
 
-      <TabBar />
+      <TabBar onSelect={goTab} onAdd={addTab} />
 
       <main>
         {currentTab === 'overview' ? (
-          <Overview onOpenTab={setCurrentTab} />
+          <Overview onOpenTab={goTab} />
         ) : (
           <TabView tabId={currentTab} />
         )}
       </main>
 
-      {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} />}
-      {exportOpen && <ExportMenu onClose={() => setExportOpen(false)} />}
-      {restoreOpen && <RestoreDialog onClose={() => setRestoreOpen(false)} />}
+      {menu === 'settings' && (
+        <SettingsPanel
+          onClose={closeMenu}
+          onExport={() => openMenu('export')}
+          onRestore={() => openMenu('restore')}
+        />
+      )}
+      {menu === 'export' && <ExportMenu onClose={closeMenu} />}
+      {menu === 'restore' && <RestoreDialog onClose={closeMenu} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );

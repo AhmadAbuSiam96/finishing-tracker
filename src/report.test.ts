@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defaultData, uid } from './defaults';
-import { buildReport, escapeHtml, NOTIFY_EMAIL } from './report';
+import { buildReport, escapeHtml, NOTIFY_EMAIL, REPORT_TITLE } from './report';
 import type { AppData, Item } from './types';
 
 function item(tabId: string, cost: number): Item {
@@ -17,9 +17,9 @@ function fixture(): AppData {
 describe('SMTP report', () => {
   it('builds a report without the removed contractor payouts', () => {
     const report = buildReport(fixture(), null);
-    expect(report.text).toContain('400.00 د.أ');
-    expect(report.text).toContain('1,000.00 د.أ');
-    expect(report.text).toContain('600.00 د.أ');
+    expect(report.text).toContain('400 د.أ');
+    expect(report.text).toContain('1,000 د.أ');
+    expect(report.text).toContain('600 د.أ');
     expect(report.text).not.toContain('مدفوعات المتعهد');
     expect(report.html).toContain('عظم');
     expect(report.html).toContain('نسخة محلية');
@@ -31,6 +31,6 @@ describe('SMTP report', () => {
 
   it('uses the hardcoded recipient', () => {
     expect(NOTIFY_EMAIL).toBe('ahmad.abu.siam.pro@gmail.com');
-    expect(buildReport(fixture(), null).subject).toContain('تقرير تشطيب');
+    expect(buildReport(fixture(), null).subject).toContain(REPORT_TITLE);
   });
 });

@@ -57,10 +57,13 @@ export function RestoreDialog({ onClose }: Props) {
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <h2>استعادة</h2>
-          <button className="icon-btn" onClick={onClose}>✕</button>
+          <div className="modal-head-actions">
+            <button className="ghost back-btn" onClick={onClose}>→ رجوع</button>
+            <button className="icon-btn" onClick={onClose} aria-label="إغلاق">✕</button>
+          </div>
         </div>
         {error && <p className="error">{error}</p>}
-        {backups.length === 0 && !error && <p className="muted">لا نسخ — مزامنة للبدء</p>}
+        {backups.length === 0 && !error && <p className="muted">لا نسخ — تحديث للبدء</p>}
         <ul className="backups">
           {backups.map((b) => (
             <li key={b.id}>

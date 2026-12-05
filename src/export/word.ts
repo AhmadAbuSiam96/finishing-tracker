@@ -1,6 +1,7 @@
 import { AlignmentType, Document, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from 'docx';
 import type { AppData } from '../types';
-import { aliBalance, aliSentTotal, formatDate, grandTotal, overviewRows, regularCost, sortedTabs, tabTotal } from '../calculations';
+import { aliBalance, aliSentTotal, formatDate, formatMoney, grandTotal, overviewRows, regularCost, sortedTabs, tabTotal } from '../calculations';
+import { REPORT_TITLE } from '../report';
 import { downloadBlob, stamp } from './download';
 
 function p(text: string, bold = false, size = 22): Paragraph {
@@ -24,22 +25,22 @@ function table(rows: string[][]): Table {
 
 export async function exportWord(data: AppData): Promise<void> {
   const children: Array<Paragraph | Table> = [];
-  children.push(p('تشطيب - الأردن', true, 32));
+  children.push(p(REPORT_TITLE, true, 32));
   children.push(p(`تاريخ: ${formatDate(new Date().toISOString().slice(0, 10))}`));
   children.push(p(' '));
   children.push(p('ملخص', true, 28));
   children.push(table([
     ['بند', 'قيمة'],
-    ['تكاليف', String(regularCost(data))],
-    ['مرسل', String(aliSentTotal(data))],
-    ['رصيد', String(aliBalance(data))],
-    ['إجمالي', String(grandTotal(data))],
+    ['تكاليف', formatMoney(regularCost(data))],
+    ['مرسل', formatMoney(aliSentTotal(data))],
+    ['رصيد', formatMoney(aliBalance(data))],
+    ['إجمالي', formatMoney(grandTotal(data))],
   ]));
   children.push(p(' '));
   children.push(p('تبويبات', true, 28));
   children.push(table([
     ['تبويب', 'عدد', 'مجموع'],
-    ...overviewRows(data).map((r) => [r.name, String(r.count), String(r.total)]),
+    ...overviewRows(data).map((r) => [r.name, String(r.count), formatMoney(r.total)]),
   ]));
 
   for (const tab of sortedTabs(data)) {
@@ -50,8 +51,8 @@ export async function exportWord(data: AppData): Promise<void> {
       ...data.items
         .filter((i) => i.tabId === tab.id)
         .sort((a, b) => (a.date < b.date ? -1 : 1))
-        .map((i) => [formatDate(i.date), String(i.cost || 0), i.note, ...tab.extraFields.map((f) => i.extras[f.id] || '')]),
-      ['إجمالي', String(tabTotal(data.items, tab.id)), '', ...tab.extraFields.map(() => '')],
+        .map((i) => [formatDate(i.date), formatMoney(i.cost), i.note, ...tab.extraFields.map((f) => i.extras[f.id] || '')]),
+      ['إجمالي', formatMoney(tabTotal(data.items, tab.id)), '', ...tab.extraFields.map(() => '')],
     ]));
   }
 

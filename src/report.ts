@@ -5,6 +5,7 @@ import {
 import type { AppData, ChangeLog } from './types';
 
 export const NOTIFY_EMAIL = 'ahmad.abu.siam.pro@gmail.com';
+export const REPORT_TITLE = 'تشطيب بيت ابراهيم ابو صيام البحيرة';
 
 export function escapeHtml(value: unknown): string {
   const map: Record<string, string> = {
@@ -23,7 +24,7 @@ export function buildReport(data: AppData, change: ChangeLog | null) {
   const lastChange = change?.summary || '—';
 
   const text = [
-    'تقرير تشطيب',
+    REPORT_TITLE,
     `وقت: ${time}`,
     `تكاليف: ${money(regular)}`,
     `مرسل: ${money(sent)}`,
@@ -33,7 +34,7 @@ export function buildReport(data: AppData, change: ChangeLog | null) {
   ].join('\n');
 
   let html = '<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;color:#0f172a">';
-  html += `<h2>تقرير تشطيب</h2><p>وقت: ${escapeHtml(time)}</p>`;
+  html += `<h2>${escapeHtml(REPORT_TITLE)}</h2><p>وقت: ${escapeHtml(time)}</p>`;
   html += '<table border="1" cellpadding="5" style="border-collapse:collapse">';
   html += '<tr><th>بند</th><th>قيمة</th></tr>';
   html += `<tr><td>تكاليف</td><td>${escapeHtml(money(regular))}</td></tr>`;
@@ -60,5 +61,5 @@ export function buildReport(data: AppData, change: ChangeLog | null) {
   }
   html += '<p>نسخة محلية.</p></div>';
 
-  return { subject: `تقرير تشطيب - ${money(balance)}`, text, html };
+  return { subject: `${REPORT_TITLE} - ${money(balance)}`, text, html };
 }

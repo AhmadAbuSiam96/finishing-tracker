@@ -1,7 +1,8 @@
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import type { AppData } from '../types';
-import { aliBalance, aliSentTotal, formatDate, grandTotal, overviewRows, regularCost, sortedTabs, tabTotal } from '../calculations';
+import { aliBalance, aliSentTotal, formatDate, formatMoney, grandTotal, overviewRows, regularCost, sortedTabs, tabTotal } from '../calculations';
+import { REPORT_TITLE } from '../report';
 import { downloadBlob, stamp } from './download';
 
 function esc(value: unknown): string {
@@ -26,25 +27,25 @@ function table(headers: string[], rows: Array<Array<string | number>>): string {
 function reportHtml(data: AppData): string {
   const parts: string[] = [];
   parts.push('<div style="font-family:Tahoma,Arial,sans-serif;color:#0f172a;direction:rtl;text-align:right;">');
-  parts.push('<h1 style="font-size:22px;margin:0 0 6px;">تشطيب - الأردن</h1>');
+  parts.push(`<h1 style="font-size:22px;margin:0 0 6px;">${esc(REPORT_TITLE)}</h1>`);
   parts.push(`<p style="font-size:12px;color:#475569;margin:0 0 14px;">تاريخ: ${esc(formatDate(new Date().toISOString().slice(0, 10)))}</p>`);
   parts.push('<h2 style="font-size:16px;margin:10px 0;">ملخص</h2>');
   parts.push(table(['بند', 'قيمة'], [
-    ['تكاليف', regularCost(data)],
-    ['مرسل', aliSentTotal(data)],
-    ['رصيد', aliBalance(data)],
-    ['إجمالي', grandTotal(data)],
+    ['تكاليف', formatMoney(regularCost(data))],
+    ['مرسل', formatMoney(aliSentTotal(data))],
+    ['رصيد', formatMoney(aliBalance(data))],
+    ['إجمالي', formatMoney(grandTotal(data))],
   ]));
   parts.push('<h2 style="font-size:16px;margin:10px 0;">تبويبات</h2>');
-  parts.push(table(['تبويب', 'عدد', 'مجموع'], overviewRows(data).map((r) => [r.name, r.count, r.total])));
+  parts.push(table(['تبويب', 'عدد', 'مجموع'], overviewRows(data).map((r) => [r.name, r.count, formatMoney(r.total)])));
   for (const tab of sortedTabs(data)) {
     parts.push(`<h2 style="font-size:16px;margin:14px 0 4px;color:${esc(tab.color)};">${esc(tab.icon)} ${esc(tab.name)}</h2>`);
     parts.push(table(
       [tab.fieldLabels.date, tab.fieldLabels.cost, tab.fieldLabels.note, ...tab.extraFields.map((f) => f.name)],
       [
         ...data.items.filter((i) => i.tabId === tab.id).sort((a, b) => (a.date < b.date ? -1 : 1))
-          .map((i) => [formatDate(i.date), i.cost || 0, i.note, ...tab.extraFields.map((f) => i.extras[f.id] || '')]),
-        ['إجمالي', tabTotal(data.items, tab.id), '', ...tab.extraFields.map(() => '')],
+          .map((i) => [formatDate(i.date), formatMoney(i.cost), i.note, ...tab.extraFields.map((f) => i.extras[f.id] || '')]),
+        ['إجمالي', formatMoney(tabTotal(data.items, tab.id)), '', ...tab.extraFields.map(() => '')],
       ],
     ));
   }

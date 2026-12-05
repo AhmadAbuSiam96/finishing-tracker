@@ -55,8 +55,10 @@ describe('calculations', () => {
   });
 
   it('formats money and dates', () => {
-    expect(formatMoney(1234.5)).toBe('1,234.50 د.أ');
-    expect(formatMoney(-3)).toBe('-3.00 د.أ');
+    expect(formatMoney(1234.5)).toBe('1,234 د.أ');
+    expect(formatMoney(120.9)).toBe('120 د.أ');
+    expect(formatMoney(-120.9)).toBe('-120 د.أ');
+    expect(formatMoney(-3)).toBe('-3 د.أ');
     expect(formatDate('2026-11-24')).toBe('24/11/2026');
   });
 

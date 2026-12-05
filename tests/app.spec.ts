@@ -2,7 +2,12 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function openApp(page: Page) {
   await page.goto('/');
-  await expect(page.getByRole('button', { name: /الملخص/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /الرئيسية/ })).toBeVisible();
+}
+
+async function openSettings(page: Page) {
+  await page.getByTitle('إعدادات').click();
+  await expect(page.getByRole('heading', { name: 'إعدادات' })).toBeVisible();
 }
 
 test.beforeEach(async ({ request }) => {
@@ -19,33 +24,37 @@ test('tabs, items, overview totals and exports', async ({ page }) => {
   const row = page.locator('.item-row').first();
   await row.locator('input[type="number"]').fill('12.50');
   await row.locator('input[type="text"]').first().fill('اختبار');
-  await expect(page.locator('.tab-total strong')).toContainText('12.50');
+  await expect(page.locator('.tab-total strong')).toContainText('12');
 
-  await page.getByRole('button', { name: /الملخص/ }).first().click();
+  await page.getByRole('button', { name: /الرئيسية/ }).first().click();
   const costCard = page.locator('.card').filter({ hasText: 'تكاليف' }).locator('strong');
-  await expect(costCard).toContainText('12.50');
+  await expect(costCard).toContainText('12');
 
-  await page.getByTitle('تصدير').click();
+  await openSettings(page);
+  await page.getByRole('button', { name: /تصدير/ }).click();
   await expect(page.getByRole('heading', { name: 'تصدير' })).toBeVisible();
   const excelDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: /Excel/ }).click();
   expect((await excelDownload).suggestedFilename()).toMatch(/\.xlsx$/);
+  await expect(page.getByRole('heading', { name: 'تصدير' })).toBeHidden();
 
-  await page.getByTitle('تصدير').click();
+  await page.getByRole('button', { name: /تصدير/ }).click();
   const pdfDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: /PDF/ }).click();
   expect((await pdfDownload).suggestedFilename()).toMatch(/\.pdf$/);
+  await expect(page.getByRole('heading', { name: 'تصدير' })).toBeHidden();
 
-  await page.getByTitle('تصدير').click();
+  await page.getByRole('button', { name: /تصدير/ }).click();
   const wordDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: /Word/ }).click();
   expect((await wordDownload).suggestedFilename()).toMatch(/\.docx$/);
+  await expect(page.getByRole('heading', { name: 'تصدير' })).toBeHidden();
 });
 
 test('settings can rename a tab, change its labels and add a custom field', async ({ page }) => {
   await openApp(page);
 
-  await page.getByTitle('إعدادات').click();
+  await openSettings(page);
   await expect(page.locator('input[type="password"]')).toHaveCount(0);
   const details = page.locator('.tab-settings').nth(2);
   await details.locator('summary').click();
@@ -53,6 +62,9 @@ test('settings can rename a tab, change its labels and add a custom field', asyn
   await details.locator('label').filter({ hasText: /^مبلغ/ }).locator('input').fill('القيمة');
   await details.getByPlaceholder('حقل جديد').fill('رقم الفاتورة');
   await details.getByRole('button', { name: 'إضافة حقل' }).click();
+  const activitySection = page.locator('.settings-section').filter({ has: page.getByRole('heading', { name: 'نشاط' }) });
+  await expect(activitySection.locator('table')).toBeVisible();
+  await expect(activitySection).toContainText('تعديل');
   await page.locator('.modal-head .icon-btn').click();
 
   await expect(page.locator('.tabbar')).toContainText('قصارة محدثة');
@@ -86,11 +98,14 @@ test('restore applies a local backup', async ({ page }) => {
   page.on('dialog', (dialog) => void dialog.accept());
 
   await openApp(page);
-  await page.getByTitle('استعادة').click();
+  await openSettings(page);
+  await page.getByRole('button', { name: /استعادة/ }).click();
   await expect(page.locator('.backups li')).toHaveCount(1);
   await page.getByRole('button', { name: 'استعادة' }).last().click();
+  await expect(page.getByRole('heading', { name: 'استعادة' })).toBeHidden();
+  await page.getByRole('button', { name: '→ رجوع' }).click();
   await expect(page.locator('.tabbar')).toContainText('نسخة قديمة');
-  await expect(page.locator('.card').filter({ hasText: 'تكاليف' }).locator('strong')).toContainText('77.00');
+  await expect(page.locator('.card').filter({ hasText: 'تكاليف' }).locator('strong')).toContainText('77');
 });
 
 test('shows the requested default tab list', async ({ page }) => {
@@ -106,20 +121,59 @@ test('shows the requested default tab list', async ({ page }) => {
   await expect(page.locator('.tabbar')).not.toContainText('المبلغ المرسل للمتعهد');
   await expect(page.locator('.tabbar')).not.toContainText('المبلغ المرسل لعلي');
   await expect(page.locator('.tabbar')).not.toContainText('مدفوعات المتعهد');
-  await expect(page.locator('.card').first()).toContainText('رصيد');
+  await expect(page.locator('.card.balance')).toContainText('رصيد');
+  await expect(page.locator('.card.sent')).toContainText('مرسل');
+  await expect(page.locator('.overview .panel table')).not.toContainText('متعهد');
+  await expect(page.locator('.overview')).not.toContainText('نشاط');
   await expect(page.locator('.tab-chip')).toHaveCount(names.length + 3);
   await expect(page.locator('.card')).toHaveCount(3);
   await expect(page.locator('.cards')).not.toContainText('إجمالي');
+
+  const costBox = await page.locator('.card.cost').boundingBox();
+  const balanceBox = await page.locator('.card.balance').boundingBox();
+  const sentBox = await page.locator('.card.sent').boundingBox();
+  expect(costBox && balanceBox && sentBox).toBeTruthy();
+  expect(costBox!.y).toBeLessThan(balanceBox!.y);
+  expect(balanceBox!.x).toBeGreaterThan(sentBox!.x);
+
+  await page.getByRole('button', { name: 'فتح متعهد' }).click();
+  await expect(page).toHaveURL(/#\/tab\/ali_sent/);
+  await expect(page.locator('.tabview')).toContainText('متعهد');
+  await page.goBack();
+  await expect(page.locator('.overview')).toBeVisible();
+});
+
+test('browser back and menu back stay inside the app', async ({ page }) => {
+  await openApp(page);
+
+  await page.locator('.tab-chip').filter({ hasText: 'عظم' }).click();
+  await expect(page).toHaveURL(/#\/tab\//);
+  await expect(page.locator('.tabview')).toContainText('عظم');
+
+  await openSettings(page);
+  await expect(page).toHaveURL(/#\/settings$/);
+
+  await page.getByRole('button', { name: '→ رجوع' }).click();
+  await expect(page.getByRole('heading', { name: 'إعدادات' })).toBeHidden();
+  await expect(page.locator('.tabview')).toContainText('عظم');
+
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/$/);
+  await expect(page.locator('.overview')).toBeVisible();
+
+  await page.goForward();
+  await expect(page.locator('.tabview')).toContainText('عظم');
 });
 
 test('local backup saves and lists it for restore', async ({ page }) => {
   await openApp(page);
 
-  await page.getByRole('button', { name: /مزامنة/ }).click();
+  await page.getByRole('button', { name: /تحديث/ }).click();
   await expect(page.locator('.sync-badge')).toHaveClass(/sync-saved/);
   await expect(page.locator('.sync-badge')).toHaveAttribute('title', /App Password|أضف/);
 
-  await page.getByTitle('استعادة').click();
+  await openSettings(page);
+  await page.getByRole('button', { name: /استعادة/ }).click();
   await expect(page.locator('.backups li').first()).toBeVisible();
 });
 
