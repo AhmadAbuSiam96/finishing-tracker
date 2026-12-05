@@ -27,7 +27,7 @@ test('tabs, items, overview totals and exports', async ({ page }) => {
   await expect(page.locator('.tab-total strong')).toContainText('12');
 
   await page.getByRole('button', { name: /الرئيسية/ }).first().click();
-  const costCard = page.locator('.card').filter({ hasText: 'تكاليف' }).locator('strong');
+  const costCard = page.locator('.card').filter({ hasText: 'اجمالي تكاليف' }).locator('strong');
   await expect(costCard).toContainText('12');
 
   await openSettings(page);
@@ -105,7 +105,7 @@ test('restore applies a local backup', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'استعادة' })).toBeHidden();
   await page.getByRole('button', { name: 'رجوع' }).click();
   await expect(page.locator('.tabbar')).toContainText('نسخة قديمة');
-  await expect(page.locator('.card').filter({ hasText: 'تكاليف' }).locator('strong')).toContainText('77');
+  await expect(page.locator('.card').filter({ hasText: 'اجمالي تكاليف' }).locator('strong')).toContainText('77');
 });
 
 test('shows the requested default tab list', async ({ page }) => {
@@ -125,8 +125,12 @@ test('shows the requested default tab list', async ({ page }) => {
   await expect(page.locator('.tabbar')).not.toContainText('المبلغ المرسل للمتعهد');
   await expect(page.locator('.tabbar')).not.toContainText('المبلغ المرسل لعلي');
   await expect(page.locator('.tabbar')).not.toContainText('مدفوعات المتعهد');
-  await expect(page.locator('.card.balance')).toContainText('رصيد');
-  await expect(page.locator('.card.sent')).toContainText('مرسل');
+  await expect(page.locator('.card.cost')).toContainText('اجمالي تكاليف');
+  await expect(page.locator('.card.balance')).toContainText('رصيد متبقي');
+  await expect(page.locator('.card.sent')).toContainText('مرسل للمتعهد');
+  await expect(page.locator('.card.cost small')).toHaveCount(0);
+  await expect(page.locator('.card.balance small')).toHaveCount(0);
+  await expect(page.locator('.card.sent small')).toHaveCount(0);
   await expect(page.locator('.overview .panel table')).not.toContainText('متعهد');
   await expect(page.locator('.overview')).not.toContainText('نشاط');
   await expect(page.locator('.tab-chip')).toHaveCount(names.length + 3);

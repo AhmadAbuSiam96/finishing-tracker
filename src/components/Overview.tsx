@@ -35,14 +35,12 @@ export function Overview({ onOpenTab }: Props) {
     <section className="overview">
       <div className="cards">
         <div className="card cost">
-          <span className="card-label">تكاليف</span>
+          <span className="card-label">اجمالي تكاليف</span>
           <strong>{formatMoney(regularCost(data), currency)}</strong>
-          <small>تبويبات</small>
         </div>
         <div className="card balance" data-negative={balance < 0}>
-          <span className="card-label">رصيد</span>
+          <span className="card-label">رصيد متبقي</span>
           <strong>{formatMoney(balance, currency)}</strong>
-          <small>{balance >= 0 ? 'متبقي' : 'عجز'}</small>
         </div>
         <button
           type="button"
@@ -50,9 +48,8 @@ export function Overview({ onOpenTab }: Props) {
           onClick={() => aliTab && onOpenTab(aliTab.id)}
           aria-label="فتح متعهد"
         >
-          <span className="card-label">مرسل</span>
+          <span className="card-label">مرسل للمتعهد</span>
           <strong>{formatMoney(sent, currency)}</strong>
-          <small className="card-link">متعهد</small>
         </button>
       </div>
 
