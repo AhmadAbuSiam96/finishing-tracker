@@ -46,12 +46,11 @@ export function Overview({ onOpenTab }: Props) {
         <h2>تبويبات</h2>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>تبويب</th><th>عدد</th><th>مجموع</th></tr></thead>
+            <thead><tr><th>تبويب</th><th>مجموع</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} onClick={() => onOpenTab(r.id)} className="clickable">
                   <td><span className="dot-color" style={{ background: r.color }} /> {r.icon} {r.name}</td>
-                  <td>{r.count}</td>
                   <td className="num">{formatMoney(r.total, currency)}</td>
                 </tr>
               ))}
