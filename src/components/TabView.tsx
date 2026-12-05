@@ -52,6 +52,10 @@ export function TabView({ tabId }: Props) {
               min="0"
               aria-label={tab.fieldLabels.cost}
               value={item.cost}
+              onFocus={(e) => {
+                const input = e.currentTarget;
+                requestAnimationFrame(() => input.select());
+              }}
               onChange={(e) => updateItem(item.id, { cost: Number(e.target.value) || 0 })}
             />
             <input
