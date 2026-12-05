@@ -111,6 +111,10 @@ test('restore applies a local backup', async ({ page }) => {
 test('shows the requested default tab list', async ({ page }) => {
   await openApp(page);
 
+  const now = new Date();
+  const today = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+  await expect(page.locator('.overview .foot-note')).toContainText(`تاريخ ${today}`);
+
   const names = [
     'عظم', 'قصارة', 'بلاط داخلي', 'بلاط خارجي',
     'سباكة', 'كهرباء', 'دهان', 'شبابيك',

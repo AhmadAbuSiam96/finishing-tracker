@@ -1,8 +1,10 @@
+import { useEffect, useState } from 'react';
 import type { AppData } from '../types';
 import {
   aliBalance, aliSentTotal, formatDate, formatMoney,
   overviewRows, regularCost,
 } from '../calculations';
+import { todayISO } from '../defaults';
 import { useStore } from '../store';
 
 interface Props {
@@ -16,6 +18,18 @@ export function Overview({ onOpenTab }: Props) {
   const balance = aliBalance(data);
   const sent = aliSentTotal(data);
   const aliTab = data.tabs.find((t) => t.kind === 'aliSent');
+  const [today, setToday] = useState(todayISO);
+
+  useEffect(() => {
+    const update = () => setToday(todayISO());
+    const timer = window.setInterval(update, 60000);
+    window.addEventListener('focus', update);
+    update();
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', update);
+    };
+  }, []);
 
   return (
     <section className="overview">
@@ -58,7 +72,7 @@ export function Overview({ onOpenTab }: Props) {
           </table>
         </div>
       </div>
-      <p className="foot-note">تاريخ {formatDate('2026-01-02')}، عملة {currency}</p>
+      <p className="foot-note">تاريخ {formatDate(today)}، عملة {currency}</p>
     </section>
   );
 }
