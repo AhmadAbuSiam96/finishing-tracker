@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { AppData } from '../types';
 import {
   aliBalance, aliSentTotal, formatDate, formatMoney,
-  overviewRows, regularCost,
+  overviewRows, regularCost, wholeMoney,
 } from '../calculations';
 import { todayISO } from '../defaults';
 import { useStore } from '../store';
@@ -16,6 +16,7 @@ export function Overview({ onOpenTab }: Props) {
   const currency = data.settings.currency;
   const rows = overviewRows(data).filter((r) => r.kind !== 'aliSent');
   const balance = aliBalance(data);
+  const balanceTone = wholeMoney(balance) < 0 ? 'bad' : 'good';
   const sent = aliSentTotal(data);
   const aliTab = data.tabs.find((t) => t.kind === 'aliSent');
   const [today, setToday] = useState(todayISO);
@@ -38,7 +39,7 @@ export function Overview({ onOpenTab }: Props) {
           <span className="card-label">اجمالي تكاليف</span>
           <strong>{formatMoney(regularCost(data), currency)}</strong>
         </div>
-        <div className="card balance" data-negative={balance < 0}>
+        <div className="card balance" data-negative={balanceTone === 'bad'}>
           <span className="card-label">رصيد متبقي</span>
           <strong>{formatMoney(balance, currency)}</strong>
         </div>
