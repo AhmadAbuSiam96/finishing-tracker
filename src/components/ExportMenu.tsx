@@ -40,14 +40,14 @@ export function ExportMenu({ onClose }: Props) {
         <div className="modal-head">
           <h2>تصدير</h2>
           <div className="modal-head-actions">
-            <button className="ghost back-btn" onClick={onClose}>→ رجوع</button>
-            <button className="icon-btn" onClick={onClose} aria-label="إغلاق">✕</button>
+            <button className="ghost back-btn" onClick={onClose}>رجوع</button>
+            <button className="ghost" onClick={onClose} aria-label="إغلاق">إغلاق</button>
           </div>
         </div>
         <p className="muted">الرئيسية + تبويبات + تواريخ.</p>
-        <button className="wide" disabled={!!busy} onClick={() => void run('excel')}>📊 Excel {busy === 'excel' ? '...' : ''}</button>
-        <button className="wide" disabled={!!busy} onClick={() => void run('word')}>📄 Word {busy === 'word' ? '...' : ''}</button>
-        <button className="wide" disabled={!!busy} onClick={() => void run('pdf')}>🧾 PDF {busy === 'pdf' ? '...' : ''}</button>
+        <button className="wide" disabled={!!busy} onClick={() => void run('excel')}>Excel {busy === 'excel' ? '...' : ''}</button>
+        <button className="wide" disabled={!!busy} onClick={() => void run('word')}>Word {busy === 'word' ? '...' : ''}</button>
+        <button className="wide" disabled={!!busy} onClick={() => void run('pdf')}>PDF {busy === 'pdf' ? '...' : ''}</button>
       </div>
     </div>
   );

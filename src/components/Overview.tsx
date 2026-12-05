@@ -38,7 +38,7 @@ export function Overview({ onOpenTab }: Props) {
         >
           <span className="card-label">مرسل</span>
           <strong>{formatMoney(sent, currency)}</strong>
-          <small className="card-link">متعهد ←</small>
+          <small className="card-link">متعهد</small>
         </button>
       </div>
 
@@ -50,7 +50,7 @@ export function Overview({ onOpenTab }: Props) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} onClick={() => onOpenTab(r.id)} className="clickable">
-                  <td><span className="dot-color" style={{ background: r.color }} /> {r.icon} {r.name}</td>
+                  <td><span className="dot-color" style={{ background: r.color }} /> {r.name}</td>
                   <td className="num">{formatMoney(r.total, currency)}</td>
                 </tr>
               ))}
@@ -58,7 +58,7 @@ export function Overview({ onOpenTab }: Props) {
           </table>
         </div>
       </div>
-      <p className="foot-note">تاريخ {formatDate('2026-01-02')} · عملة {currency}</p>
+      <p className="foot-note">تاريخ {formatDate('2026-01-02')}، عملة {currency}</p>
     </section>
   );
 }

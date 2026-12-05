@@ -122,8 +122,8 @@ export default function App() {
           <h1>تشطيب بيت ابراهيم ابو صيام البحيرة</h1>
         </div>
         <div className="header-actions">
-          <button onClick={() => void syncNow()} title="حفظ">💾 <span>تحديث</span></button>
-          <button onClick={() => openMenu('settings')} title="الإعدادات">⚙️ <span>إعدادات</span></button>
+          <button onClick={() => void syncNow()} title="حفظ">تحديث</button>
+          <button onClick={() => openMenu('settings')} title="الإعدادات">إعدادات</button>
         </div>
       </header>
 

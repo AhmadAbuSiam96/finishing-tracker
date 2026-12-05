@@ -39,7 +39,7 @@ function reportHtml(data: AppData): string {
   parts.push('<h2 style="font-size:16px;margin:10px 0;">تبويبات</h2>');
   parts.push(table(['تبويب', 'عدد', 'مجموع'], overviewRows(data).map((r) => [r.name, r.count, formatMoney(r.total)])));
   for (const tab of sortedTabs(data)) {
-    parts.push(`<h2 style="font-size:16px;margin:14px 0 4px;color:${esc(tab.color)};">${esc(tab.icon)} ${esc(tab.name)}</h2>`);
+    parts.push(`<h2 style="font-size:16px;margin:14px 0 4px;color:${esc(tab.color)};">${esc(tab.name)}</h2>`);
     parts.push(table(
       [tab.fieldLabels.date, tab.fieldLabels.cost, tab.fieldLabels.note, ...tab.extraFields.map((f) => f.name)],
       [

@@ -58,8 +58,8 @@ export function RestoreDialog({ onClose }: Props) {
         <div className="modal-head">
           <h2>استعادة</h2>
           <div className="modal-head-actions">
-            <button className="ghost back-btn" onClick={onClose}>→ رجوع</button>
-            <button className="icon-btn" onClick={onClose} aria-label="إغلاق">✕</button>
+            <button className="ghost back-btn" onClick={onClose}>رجوع</button>
+            <button className="ghost" onClick={onClose} aria-label="إغلاق">إغلاق</button>
           </div>
         </div>
         {error && <p className="error">{error}</p>}

@@ -20,7 +20,7 @@ test('tabs, items, overview totals and exports', async ({ page }) => {
   await expect(page.getByTitle('قفل')).toHaveCount(0);
 
   await page.getByRole('button', { name: /تبويب/ }).last().click();
-  await page.getByRole('button', { name: '＋ إضافة عنصر' }).click();
+  await page.getByRole('button', { name: 'إضافة عنصر' }).click();
   const row = page.locator('.item-row').first();
   await row.locator('input[type="number"]').fill('12.50');
   await row.locator('input[type="text"]').first().fill('اختبار');
@@ -65,12 +65,12 @@ test('settings can rename a tab, change its labels and add a custom field', asyn
   const activitySection = page.locator('.settings-section').filter({ has: page.getByRole('heading', { name: 'نشاط' }) });
   await expect(activitySection.locator('table')).toBeVisible();
   await expect(activitySection).toContainText('تعديل');
-  await page.locator('.modal-head .icon-btn').click();
+  await page.getByRole('button', { name: 'إغلاق' }).click();
 
   await expect(page.locator('.tabbar')).toContainText('قصارة محدثة');
   await page.locator('.tab-chip').filter({ hasText: 'قصارة محدثة' }).click();
   await expect(page.locator('.item-row')).toHaveCount(0);
-  await page.getByRole('button', { name: '＋ إضافة عنصر' }).click();
+  await page.getByRole('button', { name: 'إضافة عنصر' }).click();
   await expect(page.getByPlaceholder('رقم الفاتورة')).toBeVisible();
   await expect(page.locator('.item-head')).toContainText('القيمة');
 });
@@ -103,7 +103,7 @@ test('restore applies a local backup', async ({ page }) => {
   await expect(page.locator('.backups li')).toHaveCount(1);
   await page.getByRole('button', { name: 'استعادة' }).last().click();
   await expect(page.getByRole('heading', { name: 'استعادة' })).toBeHidden();
-  await page.getByRole('button', { name: '→ رجوع' }).click();
+  await page.getByRole('button', { name: 'رجوع' }).click();
   await expect(page.locator('.tabbar')).toContainText('نسخة قديمة');
   await expect(page.locator('.card').filter({ hasText: 'تكاليف' }).locator('strong')).toContainText('77');
 });
@@ -153,7 +153,7 @@ test('browser back and menu back stay inside the app', async ({ page }) => {
   await openSettings(page);
   await expect(page).toHaveURL(/#\/settings$/);
 
-  await page.getByRole('button', { name: '→ رجوع' }).click();
+  await page.getByRole('button', { name: 'رجوع' }).click();
   await expect(page.getByRole('heading', { name: 'إعدادات' })).toBeHidden();
   await expect(page.locator('.tabview')).toContainText('عظم');
 
@@ -193,7 +193,7 @@ test('two browsers share changes without a refresh', async ({ browser }) => {
     await readyB;
 
     await pageA.locator('.tab-chip').filter({ hasText: 'أخرى' }).click();
-    await pageA.getByRole('button', { name: '＋ إضافة عنصر' }).click();
+    await pageA.getByRole('button', { name: 'إضافة عنصر' }).click();
     const row = pageA.locator('.item-row').first();
     await row.locator('input[type="number"]').fill('41.75');
     await row.locator('input[type="text"]').first().fill('مشترك');

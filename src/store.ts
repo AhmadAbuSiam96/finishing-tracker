@@ -104,7 +104,7 @@ export const useStore = create<StoreState>((set, get) => {
         id,
         name: `تبويب ${order + 1}`,
         color: '#2563eb',
-        icon: '📁',
+        icon: '',
         order,
         kind: 'normal',
         fieldLabels: { date: 'تاريخ', cost: 'مبلغ', note: 'ملاحظة' },

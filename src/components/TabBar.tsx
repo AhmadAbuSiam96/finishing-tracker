@@ -15,7 +15,7 @@ export function TabBar({ onSelect, onAdd }: Props) {
   return (
     <nav className="tabbar" aria-label="التبويبات">
       <button className={`tab-chip ${current === 'overview' ? 'active' : ''}`} onClick={() => onSelect('overview')}>
-        <span>📊</span> الرئيسية
+        الرئيسية
       </button>
       {rows.map((tab) => (
         <button
@@ -24,11 +24,11 @@ export function TabBar({ onSelect, onAdd }: Props) {
           style={{ '--tab-color': tab.color } as CSSProperties}
           onClick={() => onSelect(tab.id)}
         >
-          <span>{tab.icon}</span> {tab.name}
+          {tab.name}
           <small>{formatMoney(tabTotal(data.items, tab.id), data.settings.currency)}</small>
         </button>
       ))}
-      <button className="tab-chip add" onClick={onAdd} title="إضافة تبويب">＋ تبويب</button>
+      <button className="tab-chip add" onClick={onAdd} title="إضافة تبويب">إضافة تبويب</button>
     </nav>
   );
 }

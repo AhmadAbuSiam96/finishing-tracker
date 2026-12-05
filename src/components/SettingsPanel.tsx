@@ -27,8 +27,8 @@ export function SettingsPanel({ onClose, onExport, onRestore }: Props) {
         <div className="modal-head">
           <h2>إعدادات</h2>
           <div className="modal-head-actions">
-            <button className="ghost back-btn" onClick={onClose}>→ رجوع</button>
-            <button className="icon-btn" onClick={onClose} aria-label="إغلاق">✕</button>
+            <button className="ghost back-btn" onClick={onClose}>رجوع</button>
+            <button className="ghost" onClick={onClose} aria-label="إغلاق">إغلاق</button>
           </div>
         </div>
 
@@ -50,8 +50,8 @@ export function SettingsPanel({ onClose, onExport, onRestore }: Props) {
         <section className="settings-section">
           <h3>بيانات</h3>
           <div className="inline actions">
-            <button className="ghost" onClick={onExport}>⬇️ تصدير</button>
-            <button className="ghost" onClick={onRestore}>♻️ استعادة</button>
+            <button className="ghost" onClick={onExport}>تصدير</button>
+            <button className="ghost" onClick={onRestore}>استعادة</button>
           </div>
           <p className="muted">
             إرسال إلى <b>{NOTIFY_EMAIL}</b> عبر SMTP — بلا دخول. نسخ محلية متاحة من «استعادة».
@@ -60,14 +60,13 @@ export function SettingsPanel({ onClose, onExport, onRestore }: Props) {
 
         <section className="settings-section">
           <h3>التبويبات</h3>
-          <p className="muted">تخصيص الاسم واللون والأيقونة والعناوين. تبويب متعهد لا يُحذف.</p>
+          <p className="muted">تخصيص الاسم واللون والعناوين. تبويب متعهد لا يُحذف.</p>
           {sortedTabs(data).map((tab) => (
             <details className="tab-settings" key={tab.id}>
-              <summary><span className="dot-color" style={{ background: tab.color }} /> {tab.icon} {tab.name}</summary>
+              <summary><span className="dot-color" style={{ background: tab.color }} /> {tab.name}</summary>
               <div className="settings-grid">
                 <label>الاسم<input type="text" value={tab.name} onChange={(e) => updateTab(tab.id, { name: e.target.value })} /></label>
                 <label>اللون<input type="color" value={tab.color} onChange={(e) => updateTab(tab.id, { color: e.target.value })} /></label>
-                <label>الأيقونة<input type="text" value={tab.icon} onChange={(e) => updateTab(tab.id, { icon: e.target.value })} /></label>
                 <label>تاريخ<input type="text" value={tab.fieldLabels.date} onChange={(e) => updateTab(tab.id, { fieldLabels: { ...tab.fieldLabels, date: e.target.value } })} /></label>
                 <label>مبلغ<input type="text" value={tab.fieldLabels.cost} onChange={(e) => updateTab(tab.id, { fieldLabels: { ...tab.fieldLabels, cost: e.target.value } })} /></label>
                 <label>ملاحظة<input type="text" value={tab.fieldLabels.note} onChange={(e) => updateTab(tab.id, { fieldLabels: { ...tab.fieldLabels, note: e.target.value } })} /></label>
@@ -77,7 +76,7 @@ export function SettingsPanel({ onClose, onExport, onRestore }: Props) {
                 {tab.extraFields.map((f) => (
                   <div className="inline" key={f.id}>
                     <span>{f.name}</span>
-                    <button className="icon-btn danger" onClick={() => removeExtraField(tab.id, f.id)}>✕</button>
+                    <button className="ghost danger-text" onClick={() => removeExtraField(tab.id, f.id)}>حذف</button>
                   </div>
                 ))}
                 <div className="inline">
@@ -91,8 +90,8 @@ export function SettingsPanel({ onClose, onExport, onRestore }: Props) {
                 </div>
               </div>
               <div className="inline actions">
-                <button className="ghost" onClick={() => moveTab(tab.id, -1)}>↑</button>
-                <button className="ghost" onClick={() => moveTab(tab.id, 1)}>↓</button>
+                <button className="ghost" onClick={() => moveTab(tab.id, -1)}>أعلى</button>
+                <button className="ghost" onClick={() => moveTab(tab.id, 1)}>أسفل</button>
                 {tab.kind === 'normal' && (
                   <button className="ghost danger-text" onClick={() => { if (window.confirm(`حذف «${tab.name}» وكل عناصره؟`)) deleteTab(tab.id); }}>حذف</button>
                 )}

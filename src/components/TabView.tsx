@@ -22,7 +22,7 @@ export function TabView({ tabId }: Props) {
     <section className="tabview" style={{ '--tab-color': tab.color } as CSSProperties}>
       <div className="tab-total">
         <div>
-          <span className="tab-title">{tab.icon} {tab.name}</span>
+          <span className="tab-title">{tab.name}</span>
           <span className="muted"> {items.length} عنصر</span>
         </div>
         <strong>{formatMoney(tabTotal(data.items, tab.id), data.settings.currency)}</strong>
@@ -73,11 +73,11 @@ export function TabView({ tabId }: Props) {
             ))}
             <button className="icon-btn danger" title="حذف" onClick={() => {
               if (window.confirm('حذف؟')) deleteItem(item.id);
-            }}>🗑</button>
+            }}>حذف</button>
           </div>
         ))}
       </div>
-      <button className="primary wide" onClick={() => addItem(tab.id)}>＋ إضافة عنصر</button>
+      <button className="primary wide" onClick={() => addItem(tab.id)}>إضافة عنصر</button>
     </section>
   );
 }

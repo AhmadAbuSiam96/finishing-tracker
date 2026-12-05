@@ -267,11 +267,11 @@ tr.clickable:hover, tr.clickable:focus-visible { background: var(--primary-soft)
 .item-head > span:nth-child(2) { flex: 0 0 120px; }
 .item-head > span:nth-child(3) { flex: 1 1 180px; }
 .item-head > span:not(:nth-child(-n+3)) { flex: 0 0 140px; }
-.item-head > span:last-child { flex: 0 0 40px; }
+.item-head > span:last-child { flex: 0 0 60px; }
 .item-row input[type='date'] { flex: 0 0 145px; }
 .item-row input[type='number'] { flex: 0 0 120px; direction: ltr; text-align: right; }
 .item-row input[type='text'] { flex: 1 1 180px; }
-.item-row .icon-btn { flex: 0 0 42px; }
+.item-row .icon-btn { flex: 0 0 auto; }
 .empty { color: var(--muted); text-align: center; padding: 22px 0; }
 
 .primary, .wide {
