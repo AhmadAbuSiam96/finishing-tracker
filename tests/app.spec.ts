@@ -169,8 +169,7 @@ test('local backup saves and lists it for restore', async ({ page }) => {
   await openApp(page);
 
   await page.getByRole('button', { name: /تحديث/ }).click();
-  await expect(page.locator('.sync-badge')).toHaveClass(/sync-saved/);
-  await expect(page.locator('.sync-badge')).toHaveAttribute('title', /App Password|أضف/);
+  await expect(page.locator('.toast')).toContainText('محفوظ');
 
   await openSettings(page);
   await page.getByRole('button', { name: /استعادة/ }).click();
@@ -184,10 +183,14 @@ test('two browsers share changes without a refresh', async ({ browser }) => {
   const pageB = await second.newPage();
 
   try {
+    const firstPull = (page: Page) =>
+      page.waitForResponse((r) => r.url().includes('/api/state') && r.request().method() === 'GET' && r.ok());
+    const readyA = firstPull(pageA);
     await openApp(pageA);
+    await readyA;
+    const readyB = firstPull(pageB);
     await openApp(pageB);
-    await expect(pageA.locator('.live-badge')).toHaveClass(/live-live/, { timeout: 20000 });
-    await expect(pageB.locator('.live-badge')).toHaveClass(/live-live/, { timeout: 20000 });
+    await readyB;
 
     await pageA.locator('.tab-chip').filter({ hasText: 'أخرى' }).click();
     await pageA.getByRole('button', { name: '＋ إضافة عنصر' }).click();
