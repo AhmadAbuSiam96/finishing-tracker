@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { useStore } from '../store';
 import { formatMoney, tabTotal } from '../calculations';
 
@@ -11,9 +11,28 @@ export function TabView({ tabId }: Props) {
   const addItem = useStore((s) => s.addItem);
   const updateItem = useStore((s) => s.updateItem);
   const deleteItem = useStore((s) => s.deleteItem);
+  const updateTab = useStore((s) => s.updateTab);
   const tab = data.tabs.find((t) => t.id === tabId);
+  const [editingName, setEditingName] = useState(false);
+  const [draftName, setDraftName] = useState('');
+
+  useEffect(() => {
+    setEditingName(false);
+    setDraftName('');
+  }, [tabId]);
 
   if (!tab) return <div className="panel">لا تشطيب</div>;
+
+  const startRename = () => {
+    setDraftName(tab.name);
+    setEditingName(true);
+  };
+
+  const commitRename = () => {
+    const clean = draftName.trim();
+    if (clean && clean !== tab.name) updateTab(tab.id, { name: clean });
+    setEditingName(false);
+  };
   const items = data.items
     .filter((i) => i.tabId === tab.id)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -22,7 +41,24 @@ export function TabView({ tabId }: Props) {
     <section className="tabview" style={{ '--tab-color': tab.color } as CSSProperties}>
       <div className="tab-total">
         <div>
-          <span className="tab-title">{tab.name}</span>
+          {editingName ? (
+            <input
+              className="tab-title-input"
+              aria-label="اسم التشطيب"
+              value={draftName}
+              autoFocus
+              onChange={(e) => setDraftName(e.target.value)}
+              onBlur={commitRename}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') { e.preventDefault(); commitRename(); }
+                if (e.key === 'Escape') { setDraftName(tab.name); setEditingName(false); }
+              }}
+            />
+          ) : (
+            <button type="button" className="tab-title-button" onClick={startRename} title="تعديل الاسم">
+              <span className="tab-title">{tab.name}</span>
+            </button>
+          )}
           <span className="muted"> {items.length} عنصر</span>
         </div>
         <strong>{formatMoney(tabTotal(data.items, tab.id), data.settings.currency)}</strong>

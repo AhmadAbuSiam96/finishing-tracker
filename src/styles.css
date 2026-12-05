@@ -259,6 +259,33 @@ tr.clickable:hover, tr.clickable:focus-visible { background: var(--primary-soft)
   margin-bottom: 14px;
 }
 .tab-title { font-size: 19px; font-weight: bold; }
+.tab-title-button {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  cursor: text;
+  border-bottom: 1px dashed color-mix(in srgb, var(--muted) 40%, transparent);
+}
+.tab-title-button:hover,
+.tab-title-button:focus-visible {
+  border-bottom-color: var(--tab-color, var(--primary));
+  outline: none;
+}
+.tab-title-input {
+  font: inherit;
+  font-size: 19px;
+  font-weight: bold;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--tab-color, var(--primary));
+  border-radius: 8px;
+  padding: 4px 8px;
+  min-width: 120px;
+  max-width: 100%;
+}
 .tab-total strong { font-size: 24px; color: var(--tab-color, var(--primary)); direction: ltr; }
 .items { display: grid; gap: 10px; }
 .item-head, .item-row { display: flex; align-items: center; gap: 10px; }
