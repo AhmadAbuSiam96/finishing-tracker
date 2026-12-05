@@ -36,8 +36,8 @@ function reportHtml(data: AppData): string {
     ['رصيد', formatMoney(aliBalance(data))],
     ['إجمالي', formatMoney(grandTotal(data))],
   ]));
-  parts.push('<h2 style="font-size:16px;margin:10px 0;">تبويبات</h2>');
-  parts.push(table(['تبويب', 'عدد', 'مجموع'], overviewRows(data).map((r) => [r.name, r.count, formatMoney(r.total)])));
+  parts.push('<h2 style="font-size:16px;margin:10px 0;">تشطيبات</h2>');
+  parts.push(table(['تشطيب', 'عدد', 'مجموع'], overviewRows(data).map((r) => [r.name, r.count, formatMoney(r.total)])));
   for (const tab of sortedTabs(data)) {
     parts.push(`<h2 style="font-size:16px;margin:14px 0 4px;color:${esc(tab.color)};">${esc(tab.name)}</h2>`);
     parts.push(table(

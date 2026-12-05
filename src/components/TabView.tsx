@@ -13,7 +13,7 @@ export function TabView({ tabId }: Props) {
   const deleteItem = useStore((s) => s.deleteItem);
   const tab = data.tabs.find((t) => t.id === tabId);
 
-  if (!tab) return <div className="panel">لا تبويب</div>;
+  if (!tab) return <div className="panel">لا تشطيب</div>;
   const items = data.items
     .filter((i) => i.tabId === tab.id)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));

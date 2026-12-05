@@ -13,7 +13,7 @@ export function TabBar({ onSelect, onAdd }: Props) {
   const rows = overviewRows(data);
 
   return (
-    <nav className="tabbar" aria-label="التبويبات">
+    <nav className="tabbar" aria-label="التشطيبات">
       <button className={`tab-chip ${current === 'overview' ? 'active' : ''}`} onClick={() => onSelect('overview')}>
         الرئيسية
       </button>
@@ -28,7 +28,7 @@ export function TabBar({ onSelect, onAdd }: Props) {
           <small>{formatMoney(tabTotal(data.items, tab.id), data.settings.currency)}</small>
         </button>
       ))}
-      <button className="tab-chip add" onClick={onAdd} title="إضافة تبويب">إضافة تبويب</button>
+      <button className="tab-chip add" onClick={onAdd} title="إضافة تشطيب">إضافة تشطيب</button>
     </nav>
   );
 }

@@ -55,10 +55,10 @@ export function Overview({ onOpenTab }: Props) {
       </div>
 
       <div className="panel">
-        <h2>تبويبات</h2>
+        <h2>تشطيبات</h2>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>تبويب</th><th>مجموع</th></tr></thead>
+            <thead><tr><th>تشطيب</th><th>مجموع</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} onClick={() => onOpenTab(r.id)} className="clickable">

@@ -59,8 +59,8 @@ export function SettingsPanel({ onClose, onExport, onRestore }: Props) {
         </section>
 
         <section className="settings-section">
-          <h3>التبويبات</h3>
-          <p className="muted">تخصيص الاسم واللون والعناوين. تبويب متعهد لا يُحذف.</p>
+          <h3>التشطيبات</h3>
+          <p className="muted">تخصيص الاسم واللون والعناوين. تشطيب متعهد لا يُحذف.</p>
           {sortedTabs(data).map((tab) => (
             <details className="tab-settings" key={tab.id}>
               <summary><span className="dot-color" style={{ background: tab.color }} /> {tab.name}</summary>
@@ -107,7 +107,7 @@ export function SettingsPanel({ onClose, onExport, onRestore }: Props) {
           ) : (
             <div className="table-wrap">
               <table className="activity-table">
-                <thead><tr><th>تاريخ</th><th>نشاط</th><th>تبويب</th></tr></thead>
+                <thead><tr><th>تاريخ</th><th>نشاط</th><th>تشطيب</th></tr></thead>
                 <tbody>
                   {activity.map((a) => (
                     <tr key={a.id}>

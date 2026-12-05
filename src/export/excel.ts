@@ -29,7 +29,7 @@ export function exportExcel(data: AppData): void {
     ['رصيد', wholeMoney(aliBalance(data))],
     ['إجمالي', wholeMoney(grandTotal(data))],
     [],
-    ['تبويب', 'عدد', 'مجموع', 'نوع'],
+    ['تشطيب', 'عدد', 'مجموع', 'نوع'],
   ];
   for (const row of overviewRows(data)) {
     overview.push([row.name, row.count, wholeMoney(row.total), row.kind === 'aliSent' ? 'مرسل' : 'عادي']);

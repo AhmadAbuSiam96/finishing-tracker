@@ -19,7 +19,7 @@ test('tabs, items, overview totals and exports', async ({ page }) => {
   await expect(page.locator('input[type="password"]')).toHaveCount(0);
   await expect(page.getByTitle('قفل')).toHaveCount(0);
 
-  await page.getByRole('button', { name: /تبويب/ }).last().click();
+  await page.getByRole('button', { name: /تشطيب/ }).last().click();
   await page.getByRole('button', { name: 'إضافة عنصر' }).click();
   const row = page.locator('.item-row').first();
   await row.locator('input[type="number"]').fill('12.50');

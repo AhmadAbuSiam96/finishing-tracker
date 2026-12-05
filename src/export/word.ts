@@ -37,9 +37,9 @@ export async function exportWord(data: AppData): Promise<void> {
     ['إجمالي', formatMoney(grandTotal(data))],
   ]));
   children.push(p(' '));
-  children.push(p('تبويبات', true, 28));
+  children.push(p('تشطيبات', true, 28));
   children.push(table([
-    ['تبويب', 'عدد', 'مجموع'],
+    ['تشطيب', 'عدد', 'مجموع'],
     ...overviewRows(data).map((r) => [r.name, String(r.count), formatMoney(r.total)]),
   ]));
 

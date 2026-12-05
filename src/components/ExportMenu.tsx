@@ -44,7 +44,7 @@ export function ExportMenu({ onClose }: Props) {
             <button className="ghost" onClick={onClose} aria-label="إغلاق">إغلاق</button>
           </div>
         </div>
-        <p className="muted">الرئيسية + تبويبات + تواريخ.</p>
+        <p className="muted">الرئيسية + تشطيبات + تواريخ.</p>
         <button className="wide" disabled={!!busy} onClick={() => void run('excel')}>Excel {busy === 'excel' ? '...' : ''}</button>
         <button className="wide" disabled={!!busy} onClick={() => void run('word')}>Word {busy === 'word' ? '...' : ''}</button>
         <button className="wide" disabled={!!busy} onClick={() => void run('pdf')}>PDF {busy === 'pdf' ? '...' : ''}</button>

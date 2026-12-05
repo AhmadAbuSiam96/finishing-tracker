@@ -102,7 +102,7 @@ export const useStore = create<StoreState>((set, get) => {
       const id = uid();
       const tab: Tab = {
         id,
-        name: `تبويب ${order + 1}`,
+        name: `تشطيب ${order + 1}`,
         color: '#2563eb',
         icon: '',
         order,
@@ -111,7 +111,7 @@ export const useStore = create<StoreState>((set, get) => {
         extraFields: [],
         updatedAt: new Date().toISOString(),
       };
-      void commit({ ...data, tabs: [...data.tabs, tab] }, makeChange('tab', `إضافة تبويب: ${tab.name}`, id));
+      void commit({ ...data, tabs: [...data.tabs, tab] }, makeChange('tab', `إضافة تشطيب: ${tab.name}`, id));
       set({ currentTab: id });
     },
 
@@ -162,7 +162,7 @@ export const useStore = create<StoreState>((set, get) => {
       [swapped[index], swapped[target]] = [swapped[target], swapped[index]];
       const now = new Date().toISOString();
       const reordered = swapped.map((t, i) => ({ ...t, order: i, updatedAt: now }));
-      void commit({ ...data, tabs: reordered }, makeChange('tab', 'ترتيب تبويبات'));
+      void commit({ ...data, tabs: reordered }, makeChange('tab', 'ترتيب تشطيبات'));
     },
 
     addExtraField: (tabId, name) => {

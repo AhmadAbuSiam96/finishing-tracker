@@ -43,8 +43,8 @@ export function buildReport(data: AppData, change: ChangeLog | null) {
   html += `<tr><td>تغيير</td><td>${escapeHtml(lastChange)}</td></tr>`;
   html += '</table>';
 
-  html += '<h3>تبويبات</h3><table border="1" cellpadding="5" style="border-collapse:collapse">';
-  html += '<tr><th>تبويب</th><th>عدد</th><th>مجموع</th></tr>';
+  html += '<h3>تشطيبات</h3><table border="1" cellpadding="5" style="border-collapse:collapse">';
+  html += '<tr><th>تشطيب</th><th>عدد</th><th>مجموع</th></tr>';
   for (const row of overviewRows(data)) {
     html += `<tr><td>${escapeHtml(row.name)}</td><td>${row.count}</td><td>${escapeHtml(money(row.total))}</td></tr>`;
   }
