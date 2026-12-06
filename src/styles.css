@@ -513,3 +513,19 @@ button:disabled:hover { background: var(--surface); border-color: var(--border);
   .doc-list { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
   .doc-thumb { height: 110px; }
 }
+
+.subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 14px; }
+.subtab {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 17px;
+  color: var(--muted);
+}
+.subtab.active { background: var(--active-bg); color: var(--text); border-color: var(--tab-color); font-weight: 700; }
+.photo-gallery { display: grid; gap: 12px; }
+.gallery-group { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); padding: 12px; }
+.gallery-group-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.gallery-group-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.gallery-group-title strong, .gallery-group-title span { overflow-wrap: anywhere; }

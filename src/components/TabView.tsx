@@ -75,28 +75,29 @@ export function TabView({ tabId }: Props) {
   const tab = data.tabs.find((t) => t.id === tabId);
   const [editingName, setEditingName] = useState(false);
   const [draftName, setDraftName] = useState('');
-  const [docOpenId, setDocOpenId] = useState<string | null>(null);
+  const [section, setSection] = useState<'money' | 'photos'>('money');
 
   useEffect(() => {
     setEditingName(false);
-    setDraftName('');
-  }, [tabId]);
+    setDraftName(tab?.name ?? '');
+  }, [tab?.id, tab?.name]);
 
-  if (!tab) return <div className="panel">لا تشطيب</div>;
+  if (!tab) return <p className="empty">??????? ??? ?????.</p>;
+  const items = data.items.filter((i) => i.tabId === tab.id);
 
-  const startRename = () => {
+  function startRename() {
+    if (!tab) return;
     setDraftName(tab.name);
     setEditingName(true);
-  };
+  }
 
-  const commitRename = () => {
-    const clean = draftName.trim();
-    if (clean && clean !== tab.name) updateTab(tab.id, { name: clean });
+  function commitRename() {
+    if (!tab) return;
+    const name = draftName.trim();
+    if (name && name !== tab.name) updateTab(tab.id, { name });
+    else setDraftName(tab.name);
     setEditingName(false);
-  };
-  const items = data.items
-    .filter((i) => i.tabId === tab.id)
-    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  }
 
   return (
     <section className="tabview" style={{ '--tab-color': tab.color } as CSSProperties}>
@@ -105,7 +106,7 @@ export function TabView({ tabId }: Props) {
           {editingName ? (
             <input
               className="tab-title-input"
-              aria-label="اسم التشطيب"
+              aria-label="??? ???????"
               value={draftName}
               autoFocus
               onChange={(e) => setDraftName(e.target.value)}
@@ -116,30 +117,33 @@ export function TabView({ tabId }: Props) {
               }}
             />
           ) : (
-            <button type="button" className="tab-title-button" onClick={startRename} title="تعديل الاسم">
+            <button type="button" className="tab-title-button" onClick={startRename} title="????? ?????">
               <span className="tab-title">{tab.name}</span>
             </button>
           )}
-          <span className="muted"> {items.length} عنصر</span>
+          <span className="muted"> {items.length} ????</span>
         </div>
         <strong>{formatMoney(tabTotal(data.items, tab.id), data.settings.currency)}</strong>
       </div>
 
-      <div className="items">
-        <div className="item-head">
-          <span>{tab.fieldLabels.date}</span>
-          <span>{tab.fieldLabels.cost}</span>
-          <span>{tab.fieldLabels.note}</span>
-          {tab.extraFields.map((f) => <span key={f.id}>{f.name}</span>)}
-          <span />
-        </div>
-        {items.length === 0 && <p className="empty">?? ???? ????? ???. ??? ?????? ?????.</p>}
-        {items.map((item) => {
-          const photos = item.photos ?? [];
-          const docsOpen = docOpenId === item.id;
-          return (
-            <div className="item-block" key={item.id}>
-              <div className="item-row">
+      <div className="subtabs" role="tablist" aria-label="????? ???????">
+        <button type="button" role="tab" aria-selected={section === 'money'} className={`subtab${section === 'money' ? ' active' : ''}`} onClick={() => setSection('money')}>???????</button>
+        <button type="button" role="tab" aria-selected={section === 'photos'} className={`subtab${section === 'photos' ? ' active' : ''}`} onClick={() => setSection('photos')}>????? / ???????</button>
+      </div>
+
+      {section === 'money' ? (
+        <>
+          <div className="items">
+            <div className="item-head">
+              <span>{tab.fieldLabels.date}</span>
+              <span>{tab.fieldLabels.cost}</span>
+              <span>{tab.fieldLabels.note}</span>
+              {tab.extraFields.map((f) => <span key={f.id}>{f.name}</span>)}
+              <span />
+            </div>
+            {items.length === 0 && <p className="empty">?? ???? ????? ???. ??? ?????? ?????.</p>}
+            {items.map((item) => (
+              <div className="item-row" key={item.id}>
                 <DateField
                   label={tab.fieldLabels.date}
                   value={item.date}
@@ -175,82 +179,87 @@ export function TabView({ tabId }: Props) {
                     onChange={(e) => updateItem(item.id, { extras: { ...item.extras, [f.id]: e.target.value } })}
                   />
                 ))}
-                <button
-                  type="button"
-                  className={`icon-btn${photos.length ? ' has-photos' : ''}`}
-                  title="???/?????"
-                  aria-label="???/?????"
-                  onClick={() => setDocOpenId(docsOpen ? null : item.id)}
-                >???{photos.length ? ` ${photos.length}` : ''}</button>
                 <button className="icon-btn danger" title="???" onClick={() => {
                   if (window.confirm('????')) deleteItem(item.id);
                 }}>???</button>
               </div>
-              {docsOpen && (
-                <div className="item-docs">
-                  <div className="item-docs-head">
-                    <span className="muted">????? ?????? ????????</span>
-                    <label className="ghost doc-add">
-                      ????? ????
-                      <input
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        onChange={async (e) => {
-                          const files = Array.from(e.target.files ?? []);
-                          if (!files.length) return;
-                          const added: ItemPhoto[] = [];
-                          for (const file of files) {
-                            try { added.push(await fileToPhoto(file)); } catch { /* skip broken file */ }
-                          }
-                          if (added.length) updateItem(item.id, { photos: [...photos, ...added] });
-                          e.target.value = '';
-                        }}
-                      />
-                    </label>
+            ))}
+          </div>
+          <button className="primary wide" onClick={() => addItem(tab.id)}>????? ????</button>
+        </>
+      ) : (
+        <div className="photo-gallery">
+          <p className="muted">??? ?????? ??? ???? (?? ???????).</p>
+          {items.length === 0 && <p className="empty">?? ???? ????? ???. ??? ?????? ?? ??? ????.</p>}
+          {items.map((item) => {
+            const photos = item.photos ?? [];
+            return (
+              <div className="gallery-group" key={item.id}>
+                <div className="gallery-group-head">
+                  <div className="gallery-group-title">
+                    <strong>{formatDate(item.date)}</strong>
+                    <span className="muted">{formatMoney(item.cost, data.settings.currency)}</span>
+                    {item.note ? <span className="muted">{item.note}</span> : null}
                   </div>
-                  {photos.length === 0 ? (
-                    <p className="muted">?? ???? ???.</p>
-                  ) : (
-                    <div className="doc-list">
-                      {photos.map((photo) => (
-                        <div className="doc-card" key={photo.id}>
-                          <a href={photo.dataUrl} target="_blank" rel="noreferrer" className="doc-thumb-link">
-                            <img src={photo.dataUrl} alt={photo.name || '????'} className="doc-thumb" loading="lazy" />
-                          </a>
-                          <div className="doc-meta">
-                            <DateField
-                              label="????? ??????"
-                              value={photo.date || todayISO()}
-                              className="item-date doc-date"
-                              onChange={(date) => {
-                                updateItem(item.id, {
-                                  photos: photos.map((p) => (p.id === photo.id ? { ...p, date } : p)),
-                                });
-                              }}
-                            />
-                            <button
-                              type="button"
-                              className="icon-btn danger"
-                              title="??? ??????"
-                              onClick={() => {
-                                if (window.confirm('??? ???????')) {
-                                  updateItem(item.id, { photos: photos.filter((p) => p.id !== photo.id) });
-                                }
-                              }}
-                            >???</button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  <label className="ghost doc-add">
+                    ????? ????
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={async (e) => {
+                        const files = Array.from(e.target.files ?? []);
+                        if (!files.length) return;
+                        const added: ItemPhoto[] = [];
+                        for (const file of files) {
+                          try { added.push(await fileToPhoto(file)); } catch { /* skip broken file */ }
+                        }
+                        if (added.length) updateItem(item.id, { photos: [...photos, ...added] });
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
                 </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-      <button className="primary wide" onClick={() => addItem(tab.id)}>إضافة عنصر</button>
+                {photos.length === 0 ? (
+                  <p className="muted">?? ???? ??? ???? ??????.</p>
+                ) : (
+                  <div className="doc-list">
+                    {photos.map((photo) => (
+                      <div className="doc-card" key={photo.id}>
+                        <a href={photo.dataUrl} target="_blank" rel="noreferrer" className="doc-thumb-link">
+                          <img src={photo.dataUrl} alt={photo.name || '????'} className="doc-thumb" loading="lazy" />
+                        </a>
+                        <div className="doc-meta">
+                          <DateField
+                            label="????? ??????"
+                            value={photo.date || todayISO()}
+                            className="item-date doc-date"
+                            onChange={(date) => {
+                              updateItem(item.id, {
+                                photos: photos.map((p) => (p.id === photo.id ? { ...p, date } : p)),
+                              });
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="icon-btn danger"
+                            title="??? ??????"
+                            onClick={() => {
+                              if (window.confirm('??? ???????')) {
+                                updateItem(item.id, { photos: photos.filter((p) => p.id !== photo.id) });
+                              }
+                            }}
+                          >???</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }
