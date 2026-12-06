@@ -427,16 +427,16 @@ button:disabled:hover { background: var(--surface); border-color: var(--border);
   .item-head { display: none; }
   .item-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: 1fr;
     gap: 9px;
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 10px;
     background: var(--surface-2);
   }
-  .item-row input[type='date'], .item-row input[type='number'], .item-row input[type='text'] { flex: none; width: 100%; min-width: 0; }
-  .item-row input[type='text'] { grid-column: 1 / -1; }
-  .item-row .icon-btn { grid-column: 1 / -1; justify-self: end; }
+  .item-row input[type='date'], .item-row input[type='number'], .item-row input[type='text'] { flex: none; width: 100%; min-width: 0; max-width: 100%; }
+  .item-row input[type='text'] { grid-column: auto; }
+  .item-row .icon-btn { grid-column: auto; justify-self: start; }
   th, td { padding: 10px 8px; font-size: 16px; }
   .tab-chip { font-size: 15px; }
 }
