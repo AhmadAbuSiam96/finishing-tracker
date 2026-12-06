@@ -464,9 +464,15 @@ button:disabled:hover { background: var(--surface); border-color: var(--border);
   .brand h1 { font-size: 20px; }
   .tab-chip { font-size: 15px; padding: 10px 11px; }
   .header-actions button { font-size: 15px; }
-  .item-row { column-gap: 10px; row-gap: 8px; padding: 8px; }
+  .item-row { column-gap: 8px; row-gap: 8px; padding: 8px; }
   .item-row input[type='date'],
   .item-row input[type='number'] { padding-inline: 4px; font-size: 14px; }
+}
+
+@media (max-width: 360px) {
+  .item-row { grid-template-columns: 1fr; column-gap: 0; }
+  .item-row input[type='text'], .item-row .icon-btn { grid-column: auto; }
+  .item-row .icon-btn { justify-self: start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
