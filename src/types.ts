@@ -25,6 +25,14 @@ export interface Tab {
   updatedAt?: string;
 }
 
+export interface ItemPhoto {
+  id: string;
+  dataUrl: string;
+  name?: string;
+  date: string;
+  createdAt: string;
+}
+
 export interface Item {
   id: string;
   tabId: string;
@@ -32,6 +40,7 @@ export interface Item {
   cost: number;
   note: string;
   extras: Record<string, string>;
+  photos?: ItemPhoto[];
   createdAt: string;
   updatedAt: string;
 }
