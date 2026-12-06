@@ -308,9 +308,9 @@ tr.clickable:hover, tr.clickable:focus-visible { background: var(--primary-soft)
 .item-row input[type='number'],
 .item-row input[type='text'],
 .item-row input.item-date {
-  font-size: 12px;
-  padding: 6px 8px;
-  min-height: 30px;
+  font-size: 18px;
+  padding: 9px 12px;
+  min-height: 45px;
 }
 .item-row .icon-btn { flex: 0 0 auto; }
 .empty { color: var(--muted); text-align: center; padding: 22px 0; }
@@ -459,9 +459,9 @@ button:disabled:hover { background: var(--surface); border-color: var(--border);
   .item-row input[type='number'],
   .item-row input[type='text'],
   .item-row input.item-date {
-    padding: 5px 6px;
-    font-size: 12px;
-    min-height: 28px;
+    padding: 8px 9px;
+    font-size: 18px;
+    min-height: 42px;
   }
   .item-row input[type='text'] { grid-column: 1 / -1; }
   .item-row input.item-date { grid-column: auto; }
@@ -481,7 +481,7 @@ button:disabled:hover { background: var(--surface); border-color: var(--border);
   .item-row input[type='date'],
   .item-row input[type='number'],
   .item-row input[type='text'],
-  .item-row input.item-date { padding: 4px 5px; font-size: 11px; min-height: 26px; }
+  .item-row input.item-date { padding: 6px 8px; font-size: 17px; min-height: 39px; }
   .item-row input[type='text'], .item-row .icon-btn, .item-row input.item-date { grid-column: auto; }
   .item-row .icon-btn { justify-self: start; }
 }
