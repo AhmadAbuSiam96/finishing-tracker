@@ -1,9 +1,38 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useStore } from '../store';
-import { formatMoney, tabTotal } from '../calculations';
+import { formatDate, formatMoney, tabTotal } from '../calculations';
 
 interface Props {
   tabId: string;
+}
+
+function DateField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <input
+      className="item-date"
+      type={focused ? 'date' : 'text'}
+      aria-label={label}
+      placeholder="dd/mm/yyyy"
+      inputMode="numeric"
+      dir="ltr"
+      value={focused ? value : formatDate(value)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      onChange={(e) => {
+        const v = e.target.value;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(v)) onChange(v);
+      }}
+    />
+  );
 }
 
 export function TabView({ tabId }: Props) {
@@ -75,11 +104,10 @@ export function TabView({ tabId }: Props) {
         {items.length === 0 && <p className="empty">لا عناصر — أضف عنصراً</p>}
         {items.map((item) => (
           <div className="item-row" key={item.id}>
-            <input
-              type="date"
-              aria-label={tab.fieldLabels.date}
+            <DateField
+              label={tab.fieldLabels.date}
               value={item.date}
-              onChange={(e) => updateItem(item.id, { date: e.target.value })}
+              onChange={(date) => updateItem(item.id, { date })}
             />
             <input
               type="number"

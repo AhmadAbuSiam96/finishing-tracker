@@ -303,9 +303,11 @@ tr.clickable:hover, tr.clickable:focus-visible { background: var(--primary-soft)
 .item-row input[type='date'] { flex: 0 1 145px; min-width: 0; }
 .item-row input[type='number'] { flex: 0 1 120px; min-width: 0; direction: ltr; text-align: right; }
 .item-row input[type='text'] { flex: 1 1 180px; min-width: 0; }
+.item-row input.item-date { flex: 0 1 145px; min-width: 0; }
 .item-row input[type='date'],
 .item-row input[type='number'],
-.item-row input[type='text'] {
+.item-row input[type='text'],
+.item-row input.item-date {
   font-size: 12px;
   padding: 6px 8px;
   min-height: 30px;
@@ -455,12 +457,14 @@ button:disabled:hover { background: var(--surface); border-color: var(--border);
   }
   .item-row input[type='date'],
   .item-row input[type='number'],
-  .item-row input[type='text'] {
+  .item-row input[type='text'],
+  .item-row input.item-date {
     padding: 5px 6px;
     font-size: 12px;
     min-height: 28px;
   }
   .item-row input[type='text'] { grid-column: 1 / -1; }
+  .item-row input.item-date { grid-column: auto; }
   .item-row .icon-btn { grid-column: 1 / -1; justify-self: end; }
   th, td { padding: 10px 8px; font-size: 16px; }
   .tab-chip { font-size: 15px; }
@@ -476,8 +480,9 @@ button:disabled:hover { background: var(--surface); border-color: var(--border);
   .item-row { grid-template-columns: 1fr; column-gap: 0; row-gap: 10px; padding: 8px; }
   .item-row input[type='date'],
   .item-row input[type='number'],
-  .item-row input[type='text'] { padding: 4px 5px; font-size: 11px; min-height: 26px; }
-  .item-row input[type='text'], .item-row .icon-btn { grid-column: auto; }
+  .item-row input[type='text'],
+  .item-row input.item-date { padding: 4px 5px; font-size: 11px; min-height: 26px; }
+  .item-row input[type='text'], .item-row .icon-btn, .item-row input.item-date { grid-column: auto; }
   .item-row .icon-btn { justify-self: start; }
 }
 
