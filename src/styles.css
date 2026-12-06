@@ -427,16 +427,31 @@ button:disabled:hover { background: var(--surface); border-color: var(--border);
   .item-head { display: none; }
   .item-row {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 9px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 8px;
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 10px;
     background: var(--surface-2);
+    overflow: hidden;
   }
-  .item-row input[type='date'], .item-row input[type='number'], .item-row input[type='text'] { flex: none; width: 100%; min-width: 0; max-width: 100%; }
-  .item-row input[type='text'] { grid-column: auto; }
-  .item-row .icon-btn { grid-column: auto; justify-self: start; }
+  .item-row input[type='date'],
+  .item-row input[type='number'],
+  .item-row input[type='text'] {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    min-inline-size: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .item-row input[type='date'],
+  .item-row input[type='number'] {
+    padding-inline: 8px;
+    font-size: 16px;
+  }
+  .item-row input[type='text'] { grid-column: 1 / -1; }
+  .item-row .icon-btn { grid-column: 1 / -1; justify-self: end; }
   th, td { padding: 10px 8px; font-size: 16px; }
   .tab-chip { font-size: 15px; }
 }
@@ -448,9 +463,9 @@ button:disabled:hover { background: var(--surface); border-color: var(--border);
   .brand h1 { font-size: 20px; }
   .tab-chip { font-size: 15px; padding: 10px 11px; }
   .header-actions button { font-size: 15px; }
-  .item-row { grid-template-columns: 1fr; }
-  .item-row input[type='text'], .item-row .icon-btn { grid-column: auto; }
-  .item-row .icon-btn { justify-self: start; }
+  .item-row { gap: 6px; padding: 8px; }
+  .item-row input[type='date'],
+  .item-row input[type='number'] { padding-inline: 4px; font-size: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
