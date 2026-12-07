@@ -185,6 +185,31 @@ function migrateV6toV7(data: AppData): AppData {
   return { ...data, version: 7, tabs, changeLog };
 }
 
+function migrateV7toV8(data: AppData): AppData {
+  const docs = Array.isArray((data as any).docs) ? [...((data as any).docs as any[])] : [];
+  const seen = new Set(docs.map((d: any) => d.id));
+  const items = (data.items || []).map((item) => {
+    const photos = Array.isArray((item as any).photos) ? (item as any).photos : [];
+    for (const photo of photos) {
+      if (!photo?.id || seen.has(photo.id)) continue;
+      seen.add(photo.id);
+      docs.push({
+        id: photo.id,
+        tabId: (item as any).tabId,
+        date: photo.date || (item as any).date,
+        note: (item as any).note || '',
+        dataUrl: photo.dataUrl,
+        createdAt: photo.createdAt || (item as any).createdAt || new Date().toISOString(),
+        updatedAt: (item as any).updatedAt || photo.createdAt || new Date().toISOString(),
+      });
+    }
+    if (!photos.length) return item;
+    const { photos: _omit, ...rest } = item as any;
+    return rest;
+  });
+  return { ...(data as any), version: 8, items, docs } as AppData;
+}
+
 export function migrateData(data: AppData): AppData {
   let current = data;
   if (current.version < 2) current = migrateV1toV2(current);
@@ -193,5 +218,6 @@ export function migrateData(data: AppData): AppData {
   if (current.version < 5) current = migrateV4toV5(current);
   if (current.version < 6) current = migrateV5toV6(current);
   if (current.version < 7) current = migrateV6toV7(current);
+  if (current.version < 8) current = migrateV7toV8(current);
   return current;
 }

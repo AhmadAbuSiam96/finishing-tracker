@@ -1,4 +1,4 @@
-import type { AppData, Item, Tab, Tombstone } from './types';
+﻿import type { AppData, DocPhoto, Item, Tab, Tombstone } from './types';
 
 /**
  * Shared multi-user state. The server keeps one document:
@@ -81,11 +81,12 @@ export function stableStringify(value: unknown): string {
   return JSON.stringify(walk(value));
 }
 
-/** Shared part only; per-device settings (theme, …) are never sent back. */
+/** Shared part only; per-device settings (theme, â€¦) are never sent back. */
 export function sharedSignature(data: AppData): string {
   return stableStringify({
     tabs: data.tabs,
     items: data.items,
+    docs: data.docs ?? [],
     changeLog: data.changeLog,
     tombstones: data.tombstones ?? [],
   });
@@ -106,7 +107,7 @@ function tombstoneDeleted(entry: Tombstone): boolean {
 export function mergeTombstones(a: Tombstone[] = [], b: Tombstone[] = []): Tombstone[] {
   const map = new Map<string, Tombstone>();
   for (const entry of [...a, ...b]) {
-    if (!entry || !entry.id || (entry.kind !== 'tab' && entry.kind !== 'item')) continue;
+    if (!entry || !entry.id || (entry.kind !== 'tab' && entry.kind !== 'item' && entry.kind !== 'doc')) continue;
     const key = `${entry.kind}:${entry.id}`;
     const previous = map.get(key);
     const marker: Tombstone = {
@@ -142,6 +143,9 @@ export function mergeData(local: AppData, remote: AppData): AppData {
   const deadItems = new Set(
     tombstones.filter((t) => t.kind === 'item' && tombstoneDeleted(t)).map((t) => t.id),
   );
+  const deadDocs = new Set(
+    tombstones.filter((t) => t.kind === 'doc' && tombstoneDeleted(t)).map((t) => t.id),
+  );
 
   const tabs = new Map<string, Tab>();
   for (const tab of [...(local.tabs || []), ...(remote.tabs || [])]) {
@@ -161,6 +165,13 @@ export function mergeData(local: AppData, remote: AppData): AppData {
     items.set(item.id, previous ? pickNewer(previous, item, (i) => i.updatedAt) : item);
   }
 
+  const docs = new Map<string, DocPhoto>();
+  for (const doc of [...(local.docs || []), ...(remote.docs || [])]) {
+    if (!doc?.id || deadDocs.has(doc.id) || !liveTabs.has(doc.tabId)) continue;
+    const previous = docs.get(doc.id);
+    docs.set(doc.id, previous ? pickNewer(previous, doc, (d) => d.updatedAt) : doc);
+  }
+
   const changeLog = new Map<string, AppData['changeLog'][number]>();
   for (const entry of [...(local.changeLog || []), ...(remote.changeLog || [])]) {
     if (!entry?.id) continue;
@@ -174,10 +185,13 @@ export function mergeData(local: AppData, remote: AppData): AppData {
   return {
     ...local,
     version: Math.max(local.version || 0, remote.version || 0),
-    // Settings stay per device (theme, mail limit, …).
+    // Settings stay per device (theme, mail limit).
     settings: local.settings,
     tabs: orderedTabs,
     items: [...items.values()].sort(
+      (a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id),
+    ),
+    docs: [...docs.values()].sort(
       (a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id),
     ),
     changeLog: log,
@@ -327,7 +341,7 @@ export function scheduleSharedPush(delay = PUSH_DELAY): void {
   }, delay);
 }
 
-/** Push right away (used by «مزامنة» and by tests). */
+/** Push right away (used by Â«Ù…Ø²Ø§Ù…Ù†Ø©Â» and by tests). */
 export async function flushShared(): Promise<boolean> {
   if (pushTimer) {
     clearTimeout(pushTimer);
@@ -352,3 +366,4 @@ export function initSharedSync(dataFn: () => AppData, applyFn: (data: AppData) =
   void pull();
   window.setInterval(() => void pull(), POLL_MS);
 }
+

@@ -529,3 +529,12 @@ button:disabled:hover { background: var(--surface); border-color: var(--border);
 .gallery-group-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .gallery-group-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .gallery-group-title strong, .gallery-group-title span { overflow-wrap: anywhere; }
+
+.gallery-toolbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.gallery-toolbar .muted { margin: 0; }
+.doc-list-standalone { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.doc-note { width: 100%; font-size: 14px; padding: 8px 10px; min-height: 38px; }
+.doc-add.disabled { opacity: 0.7; pointer-events: none; }
+@media (max-width: 620px) {
+  .doc-list-standalone { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+}

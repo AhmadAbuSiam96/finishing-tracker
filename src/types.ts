@@ -40,7 +40,18 @@ export interface Item {
   cost: number;
   note: string;
   extras: Record<string, string>;
+  /** @deprecated use AppData.docs (kept for migration) */
   photos?: ItemPhoto[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DocPhoto {
+  id: string;
+  tabId: string;
+  date: string;
+  note: string;
+  dataUrl: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -59,7 +70,7 @@ export interface ChangeLog {
 /** Deletion marker so another device cannot bring a deleted tab/item back. */
 export interface Tombstone {
   id: string;
-  kind: 'tab' | 'item';
+  kind: 'tab' | 'item' | 'doc';
   at: string;
   /** `false` is an explicit restore that overrides an older deletion. */
   deleted?: boolean;
@@ -78,6 +89,7 @@ export interface AppData {
   settings: Settings;
   tabs: Tab[];
   items: Item[];
+  docs?: DocPhoto[];
   changeLog: ChangeLog[];
   tombstones?: Tombstone[];
 }

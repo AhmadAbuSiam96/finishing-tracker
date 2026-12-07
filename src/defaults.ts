@@ -32,7 +32,7 @@ function tab(id: string, name: string, color: string, icon: string, order: numbe
 
 export function defaultData(): AppData {
   return {
-    version: 7,
+    version: 8,
     settings: {
       currency: 'JOD',
       dateFormat: 'dd/mm/yyyy',
@@ -55,6 +55,7 @@ export function defaultData(): AppData {
       tab('tab_other', 'أخرى', '#777f86', '', 11, 'normal'),
     ],
     items: [],
+    docs: [],
     changeLog: [],
     tombstones: [],
   };

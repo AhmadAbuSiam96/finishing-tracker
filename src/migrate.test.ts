@@ -61,7 +61,7 @@ function legacyData(): AppData {
 describe('tab list and migration', () => {
   it('uses the requested tabs in order', () => {
     const data = defaultData();
-    expect(data.version).toBe(7);
+    expect(data.version).toBe(8);
     expect(data.tabs.filter((t) => t.kind === 'normal').map((t) => t.name)).toEqual(EXPECTED_TABS);
     expect(data.tabs.filter((t) => t.kind !== 'normal').map((t) => t.name)).toEqual([
       'متعهد',
@@ -70,7 +70,7 @@ describe('tab list and migration', () => {
 
   it('migrates old tabs without losing items or custom tabs', () => {
     const migrated = migrateData(legacyData());
-    expect(migrated.version).toBe(7);
+    expect(migrated.version).toBe(8);
     expect(migrated.items).toHaveLength(8);
     expect(migrated.tabs.filter((t) => t.kind === 'normal').slice(0, 11).map((t) => t.name)).toEqual(EXPECTED_TABS);
     expect(new Set(migrated.tabs.map((t) => t.id)).size).toBe(migrated.tabs.length);
@@ -97,7 +97,7 @@ describe('tab list and migration', () => {
     });
 
     const migrated = migrateData(data);
-    expect(migrated.version).toBe(7);
+    expect(migrated.version).toBe(8);
     expect(migrated.tabs.some((t) => t.id === 'ali_paid' || t.kind === 'aliPayouts')).toBe(false);
     expect(migrated.items).toHaveLength(data.items.length);
     const moved = migrated.items.find((i) => i.id === 'paid1');
@@ -121,7 +121,7 @@ describe('tab list and migration', () => {
     });
 
     const migrated = migrateData(data);
-    expect(migrated.version).toBe(7);
+    expect(migrated.version).toBe(8);
     expect(migrated.tabs.find((t) => t.id === 'ali_sent')?.name).toBe('متعهد');
     expect(migrated.items.find((i) => i.id === 'old_note')?.note).toContain('مدفوعات المتعهد');
     expect(migrated.changeLog.find((l) => l.id === 'old_log')?.summary).toBe('رصيد');
@@ -135,7 +135,7 @@ describe('tab list and migration', () => {
     settings.salt = 'old-salt';
 
     const migrated = migrateData(data);
-    expect(migrated.version).toBe(7);
+    expect(migrated.version).toBe(8);
     expect(migrated.settings).not.toHaveProperty('pinHash');
     expect(migrated.settings).not.toHaveProperty('salt');
   });
@@ -160,10 +160,29 @@ describe('tab list and migration', () => {
     data.tabs.push({ ...data.tabs[0], id: 'custom_1', name: 'تبويبي الخاص', kind: 'normal', order: 99 });
 
     const migrated = migrateData(data);
-    expect(migrated.version).toBe(7);
+    expect(migrated.version).toBe(8);
     expect(migrated.tabs.filter((t) => t.kind === 'normal').slice(0, 11).map((t) => t.name)).toEqual(EXPECTED_TABS);
     expect(migrated.tabs.find((t) => t.id === 'ali_sent')?.name).toBe('متعهد');
     expect(migrated.tabs.find((t) => t.id === 'custom_1')?.name).toBe('تبويبي الخاص');
+  });
+
+  it('migrates item photos to independent docs (v7->v8)', () => {
+    const data = defaultData() as any;
+    data.version = 7;
+    delete data.docs;
+    data.items = [{
+      id: 'i1', tabId: 'tab_plaster', date: '2026-11-25', cost: 10, note: '??????', extras: {},
+      photos: [
+        { id: 'p1', dataUrl: 'data:image/jpeg;base64,AAA', date: '2026-11-20', createdAt: '2026-11-20T00:00:00.000Z' },
+      ],
+      createdAt: '2026-11-25T00:00:00.000Z', updatedAt: '2026-11-25T00:00:00.000Z',
+    }];
+
+    const migrated = migrateData(data as any) as any;
+    expect(migrated.version).toBe(8);
+    expect(migrated.items[0].photos).toBeUndefined();
+    expect(migrated.docs).toHaveLength(1);
+    expect(migrated.docs[0]).toMatchObject({ id: 'p1', tabId: 'tab_plaster', date: '2026-11-20', note: '??????', dataUrl: 'data:image/jpeg;base64,AAA' });
   });
 
   it('shortens old field labels and generated activity text', () => {
@@ -179,7 +198,7 @@ describe('tab list and migration', () => {
     });
 
     const migrated = migrateData(data);
-    expect(migrated.version).toBe(7);
+    expect(migrated.version).toBe(8);
     expect(migrated.tabs[0].fieldLabels).toEqual({ date: 'تاريخ', cost: 'مبلغ', note: 'ملاحظة' });
     expect(migrated.tabs[1].fieldLabels.cost).toBe('قيمة مخصصة');
     expect(migrated.changeLog.find((l) => l.id === 'old_add')?.summary).toBe('إضافة: عظم');
