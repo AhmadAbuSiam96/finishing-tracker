@@ -171,7 +171,7 @@ describe('tab list and migration', () => {
     data.version = 7;
     delete data.docs;
     data.items = [{
-      id: 'i1', tabId: 'tab_plaster', date: '2026-11-25', cost: 10, note: '??????', extras: {},
+      id: 'i1', tabId: 'tab_plaster', date: '2026-11-25', cost: 10, note: 'ملاحظة', extras: {},
       photos: [
         { id: 'p1', dataUrl: 'data:image/jpeg;base64,AAA', date: '2026-11-20', createdAt: '2026-11-20T00:00:00.000Z' },
       ],
@@ -182,7 +182,7 @@ describe('tab list and migration', () => {
     expect(migrated.version).toBe(8);
     expect(migrated.items[0].photos).toBeUndefined();
     expect(migrated.docs).toHaveLength(1);
-    expect(migrated.docs[0]).toMatchObject({ id: 'p1', tabId: 'tab_plaster', date: '2026-11-20', note: '??????', dataUrl: 'data:image/jpeg;base64,AAA' });
+    expect(migrated.docs[0]).toMatchObject({ id: 'p1', tabId: 'tab_plaster', date: '2026-11-20', note: 'ملاحظة', dataUrl: 'data:image/jpeg;base64,AAA' });
   });
 
   it('shortens old field labels and generated activity text', () => {

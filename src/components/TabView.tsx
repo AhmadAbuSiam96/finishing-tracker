@@ -84,7 +84,7 @@ export function TabView({ tabId }: Props) {
     setDraftName(tab?.name ?? '');
   }, [tab?.id, tab?.name]);
 
-  if (!tab) return <p className="empty">??????? ??? ?????.</p>;
+  if (!tab) return <p className="empty">التشطيب غير موجود.</p>;
   const items = data.items.filter((i) => i.tabId === tab.id);
   const docs = (data.docs || []).filter((d) => d.tabId === tab.id).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
 
@@ -109,7 +109,7 @@ export function TabView({ tabId }: Props) {
           {editingName ? (
             <input
               className="tab-title-input"
-              aria-label="??? ???????"
+              aria-label="اسم التشطيب"
               value={draftName}
               autoFocus
               onChange={(e) => setDraftName(e.target.value)}
@@ -120,18 +120,18 @@ export function TabView({ tabId }: Props) {
               }}
             />
           ) : (
-            <button type="button" className="tab-title-button" onClick={startRename} title="????? ?????">
+            <button type="button" className="tab-title-button" onClick={startRename} title="تعديل الاسم">
               <span className="tab-title">{tab.name}</span>
             </button>
           )}
-          <span className="muted"> {items.length} ????</span>
+          <span className="muted"> {items.length} عنصر</span>
         </div>
         <strong>{formatMoney(tabTotal(data.items, tab.id), data.settings.currency)}</strong>
       </div>
 
-      <div className="subtabs" role="tablist" aria-label="????? ???????">
-        <button type="button" role="tab" aria-selected={section === 'money'} className={`subtab${section === 'money' ? ' active' : ''}`} onClick={() => setSection('money')}>???????</button>
-        <button type="button" role="tab" aria-selected={section === 'photos'} className={`subtab${section === 'photos' ? ' active' : ''}`} onClick={() => setSection('photos')}>????? / ???????{docs.length ? ` (${docs.length})` : ''}</button>
+      <div className="subtabs" role="tablist" aria-label="أقسام التشطيب">
+        <button type="button" role="tab" aria-selected={section === 'money'} className={`subtab${section === 'money' ? ' active' : ''}`} onClick={() => setSection('money')}>المبالغ</button>
+        <button type="button" role="tab" aria-selected={section === 'photos'} className={`subtab${section === 'photos' ? ' active' : ''}`} onClick={() => setSection('photos')}>الصور / التوثيق{docs.length ? ` (${docs.length})` : ''}</button>
       </div>
 
       {section === 'money' ? (
@@ -144,7 +144,7 @@ export function TabView({ tabId }: Props) {
               {tab.extraFields.map((f) => <span key={f.id}>{f.name}</span>)}
               <span />
             </div>
-            {items.length === 0 && <p className="empty">?? ???? ????? ???. ??? ?????? ?????.</p>}
+            {items.length === 0 && <p className="empty">لا توجد عناصر بعد. أضف عنصراً للبدء.</p>}
             {items.map((item) => (
               <div className="item-row" key={item.id}>
                 <DateField
@@ -168,7 +168,7 @@ export function TabView({ tabId }: Props) {
                 <input
                   type="text"
                   aria-label={tab.fieldLabels.note}
-                  placeholder="??????..."
+                  placeholder="ملاحظة..."
                   value={item.note}
                   onChange={(e) => updateItem(item.id, { note: e.target.value })}
                 />
@@ -182,20 +182,20 @@ export function TabView({ tabId }: Props) {
                     onChange={(e) => updateItem(item.id, { extras: { ...item.extras, [f.id]: e.target.value } })}
                   />
                 ))}
-                <button className="icon-btn danger" title="???" onClick={() => {
-                  if (window.confirm('????')) deleteItem(item.id);
-                }}>???</button>
+                <button className="icon-btn danger" title="حذف" onClick={() => {
+                  if (window.confirm('حذف؟')) deleteItem(item.id);
+                }}>حذف</button>
               </div>
             ))}
           </div>
-          <button className="primary wide" onClick={() => addItem(tab.id)}>????? ????</button>
+          <button className="primary wide" onClick={() => addItem(tab.id)}>إضافة عنصر</button>
         </>
       ) : (
         <div className="photo-gallery">
           <div className="gallery-toolbar">
-            <p className="muted">????? ??? ????? (????? + ?????? + ????).</p>
+            <p className="muted">توثيق صور مستقل (تاريخ + ملاحظة + صورة).</p>
             <label className={`ghost doc-add${addingPhotos ? ' disabled' : ''}`}>
-              {addingPhotos ? '???? ???????...' : '????? ????'}
+              {addingPhotos ? 'جارٍ الإضافة...' : 'إضافة صورة'}
               <input
                 type="file"
                 accept="image/*"
@@ -222,17 +222,17 @@ export function TabView({ tabId }: Props) {
           </div>
 
           {docs.length === 0 ? (
-            <p className="empty">?? ???? ??? ???. ??? ???? ???????.</p>
+            <p className="empty">لا توجد صور بعد. أضف صورة للتوثيق.</p>
           ) : (
             <div className="doc-list doc-list-standalone">
               {docs.map((doc) => (
                 <div className="doc-card" key={doc.id}>
                   <a href={doc.dataUrl} target="_blank" rel="noreferrer" className="doc-thumb-link">
-                    <img src={doc.dataUrl} alt="???? ?????" className="doc-thumb" loading="lazy" />
+                    <img src={doc.dataUrl} alt="صورة توثيق" className="doc-thumb" loading="lazy" />
                   </a>
                   <div className="doc-meta">
                     <DateField
-                      label="????? ??????"
+                      label="تاريخ الصورة"
                       value={doc.date || todayISO()}
                       className="item-date doc-date"
                       onChange={(date) => updateDoc(doc.id, { date })}
@@ -240,19 +240,19 @@ export function TabView({ tabId }: Props) {
                     <input
                       type="text"
                       className="doc-note"
-                      aria-label="?????? ??????"
-                      placeholder="??????..."
+                      aria-label="ملاحظة الصورة"
+                      placeholder="ملاحظة..."
                       value={doc.note}
                       onChange={(e) => updateDoc(doc.id, { note: e.target.value })}
                     />
                     <button
                       type="button"
                       className="icon-btn danger"
-                      title="??? ??????"
+                      title="حذف الصورة"
                       onClick={() => {
-                        if (window.confirm('??? ???????')) deleteDoc(doc.id);
+                        if (window.confirm('حذف الصورة؟')) deleteDoc(doc.id);
                       }}
-                    >???</button>
+                    >حذف</button>
                   </div>
                 </div>
               ))}
