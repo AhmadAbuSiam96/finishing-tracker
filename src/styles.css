@@ -538,3 +538,22 @@ button:disabled:hover { background: var(--surface); border-color: var(--border);
 @media (max-width: 620px) {
   .doc-list-standalone { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 }
+.doc-thumb-link { display: block; padding: 0; border: 0; background: transparent; width: 100%; cursor: zoom-in; }
+.doc-thumb-link:hover .doc-thumb { filter: brightness(0.97); }
+.doc-actions { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.doc-action-btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.lightbox { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 120; }
+.lightbox-card { width: min(100%, 960px); max-height: calc(100vh - 32px); background: var(--panel, #fff); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,0.28); }
+.lightbox-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--line, #e5e7eb); flex-wrap: wrap; }
+.lightbox-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.lightbox-note { white-space: pre-wrap; word-break: break-word; }
+.lightbox-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lightbox-btn { text-decoration: none; }
+.lightbox-body { padding: 12px; overflow: auto; display: flex; align-items: center; justify-content: center; background: #f8fafc; }
+.lightbox-img { display: block; max-width: 100%; max-height: calc(100vh - 150px); width: auto; height: auto; border-radius: 10px; object-fit: contain; }
+@media (max-width: 560px) {
+  .lightbox { padding: 10px; }
+  .lightbox-bar { padding: 10px 12px; }
+  .lightbox-body { padding: 8px; }
+  .lightbox-img { max-height: calc(100vh - 170px); }
+}

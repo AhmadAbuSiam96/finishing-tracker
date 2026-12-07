@@ -78,6 +78,7 @@ export function TabView({ tabId }: Props) {
   const [draftName, setDraftName] = useState('');
   const [section, setSection] = useState<'money' | 'photos'>('money');
   const [addingPhotos, setAddingPhotos] = useState(false);
+  const [previewId, setPreviewId] = useState<string | null>(null);
 
   useEffect(() => {
     setEditingName(false);
@@ -86,7 +87,17 @@ export function TabView({ tabId }: Props) {
 
   if (!tab) return <p className="empty">التشطيب غير موجود.</p>;
   const items = data.items.filter((i) => i.tabId === tab.id);
-  const docs = (data.docs || []).filter((d) => d.tabId === tab.id).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+  const docs = (data.docs || [])
+    .filter((d) => d.tabId === tab.id)
+    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+  const previewDoc = previewId ? docs.find((d) => d.id === previewId) ?? null : null;
+
+  useEffect(() => {
+    if (!previewDoc) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPreviewId(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [previewDoc?.id]);
 
   function startRename() {
     if (!tab) return;
@@ -100,6 +111,10 @@ export function TabView({ tabId }: Props) {
     if (name && name !== tab.name) updateTab(tab.id, { name });
     else setDraftName(tab.name);
     setEditingName(false);
+  }
+
+  function downloadName(date: string) {
+    return `photo-${date || 'doc'}.jpg`;
   }
 
   return (
@@ -227,9 +242,9 @@ export function TabView({ tabId }: Props) {
             <div className="doc-list doc-list-standalone">
               {docs.map((doc) => (
                 <div className="doc-card" key={doc.id}>
-                  <a href={doc.dataUrl} target="_blank" rel="noreferrer" className="doc-thumb-link">
+                  <button type="button" className="doc-thumb-link" onClick={() => setPreviewId(doc.id)} aria-label="فتح الصورة">
                     <img src={doc.dataUrl} alt="صورة توثيق" className="doc-thumb" loading="lazy" />
-                  </a>
+                  </button>
                   <div className="doc-meta">
                     <DateField
                       label="تاريخ الصورة"
@@ -245,17 +260,40 @@ export function TabView({ tabId }: Props) {
                       value={doc.note}
                       onChange={(e) => updateDoc(doc.id, { note: e.target.value })}
                     />
-                    <button
-                      type="button"
-                      className="icon-btn danger"
-                      title="حذف الصورة"
-                      onClick={() => {
-                        if (window.confirm('حذف الصورة؟')) deleteDoc(doc.id);
-                      }}
-                    >حذف</button>
+                    <div className="doc-actions">
+                      <a className="icon-btn doc-action-btn" href={doc.dataUrl} download={downloadName(doc.date)} title="تنزيل" onClick={(e) => e.stopPropagation()}>تنزيل</a>
+                      <button
+                        type="button"
+                        className="icon-btn danger"
+                        title="حذف الصورة"
+                        onClick={() => {
+                          if (window.confirm('حذف الصورة؟')) deleteDoc(doc.id);
+                        }}
+                      >حذف</button>
+                    </div>
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+
+          {previewDoc && (
+            <div className="lightbox" role="dialog" aria-modal="true" aria-label="عرض الصورة" onClick={() => setPreviewId(null)}>
+              <div className="lightbox-card" onClick={(e) => e.stopPropagation()}>
+                <div className="lightbox-bar">
+                  <div className="lightbox-meta">
+                    <strong>{formatDate(previewDoc.date)}</strong>
+                    {previewDoc.note ? <span className="muted lightbox-note">{previewDoc.note}</span> : null}
+                  </div>
+                  <div className="lightbox-actions">
+                    <a className="ghost lightbox-btn" href={previewDoc.dataUrl} download={downloadName(previewDoc.date)}>تنزيل</a>
+                    <button type="button" className="ghost lightbox-btn" onClick={() => setPreviewId(null)}>إغلاق</button>
+                  </div>
+                </div>
+                <div className="lightbox-body">
+                  <img src={previewDoc.dataUrl} alt="صورة توثيق" className="lightbox-img" />
+                </div>
+              </div>
             </div>
           )}
         </div>
