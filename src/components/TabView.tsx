@@ -79,7 +79,6 @@ export function TabView({ tabId }: Props) {
   const [section, setSection] = useState<'money' | 'photos'>('money');
   const [addingPhotos, setAddingPhotos] = useState(false);
   const [previewId, setPreviewId] = useState<string | null>(null);
-  const [showGallery, setShowGallery] = useState(false);
 
   useEffect(() => {
     setEditingName(false);
@@ -91,24 +90,14 @@ export function TabView({ tabId }: Props) {
   const docs = (data.docs || [])
     .filter((d) => d.tabId === tab.id)
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
-  const tabNameById = new Map(data.tabs.map((t) => [t.id, t.name]));
-  const allDocs = (data.docs || [])
-    .slice()
-    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
-    .map((d) => ({ ...d, tabName: tabNameById.get(d.tabId) || 'تشطيب' }));
-  const previewSource = allDocs.find((d) => d.id === previewId) ?? docs.map((d) => ({ ...d, tabName: tab.name })).find((d) => d.id === previewId) ?? null;
+  const previewSource = previewId ? (docs.find((d) => d.id === previewId) ? { ...docs.find((d) => d.id === previewId)!, tabName: tab.name } : null) : null;
 
   useEffect(() => {
-    if (!previewSource && !showGallery) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (previewSource) setPreviewId(null);
-        else setShowGallery(false);
-      }
-    };
+    if (!previewSource) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPreviewId(null); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [previewSource?.id, showGallery]);
+  }, [previewSource?.id]);
 
   function startRename() {
     if (!tab) return;
@@ -222,7 +211,6 @@ export function TabView({ tabId }: Props) {
           <div className="gallery-toolbar">
             <p className="muted">توثيق صور مستقل (تاريخ + ملاحظة + صورة).</p>
             <div className="gallery-toolbar-actions">
-              <button type="button" className="ghost" onClick={() => setShowGallery(true)}>معرض الصور ({allDocs.length})</button>
               <label className={`ghost doc-add${addingPhotos ? ' disabled' : ''}`}>
                 {addingPhotos ? 'جارٍ الإضافة...' : 'إضافة صورة'}
                 <input
@@ -293,39 +281,6 @@ export function TabView({ tabId }: Props) {
                   </div>
                 </div>
               ))}
-            </div>
-          )}
-
-          {showGallery && !previewSource && (
-            <div className="lightbox" role="dialog" aria-modal="true" aria-label="معرض الصور" onClick={() => setShowGallery(false)}>
-              <div className="lightbox-card gallery-modal" onClick={(e) => e.stopPropagation()}>
-                <div className="lightbox-bar">
-                  <div className="lightbox-meta">
-                    <strong>معرض الصور</strong>
-                    <span className="muted">{allDocs.length} صورة</span>
-                  </div>
-                  <div className="lightbox-actions">
-                    <button type="button" className="ghost lightbox-btn" onClick={() => setShowGallery(false)}>إغلاق</button>
-                  </div>
-                </div>
-                <div className="gallery-grid-wrap">
-                  {allDocs.length === 0 ? (
-                    <p className="empty">لا توجد صور بعد.</p>
-                  ) : (
-                    <div className="gallery-grid">
-                      {allDocs.map((doc) => (
-                        <button type="button" className="gallery-card" key={doc.id} onClick={() => setPreviewId(doc.id)}>
-                          <img src={doc.dataUrl} alt={`${doc.tabName} - ${formatDate(doc.date)}`} className="gallery-card-img" loading="lazy" />
-                          <span className="gallery-card-meta">
-                            <span className="gallery-card-tab">{doc.tabName}</span>
-                            <span className="gallery-card-date">{formatDate(doc.date)}</span>
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
             </div>
           )}
 

@@ -6,6 +6,7 @@ import { TabView } from './components/TabView';
 import { SettingsPanel } from './components/SettingsPanel';
 import { ExportMenu } from './components/ExportMenu';
 import { RestoreDialog } from './components/RestoreDialog';
+import { PhotoGallery } from './components/PhotoGallery';
 import {
   goBack, navState, parseView, pushView, replaceView,
   type MenuName, type View,
@@ -20,6 +21,7 @@ export default function App() {
   const hydrate = useStore((s) => s.hydrate);
   const syncNow = useStore((s) => s.syncNow);
   const [view, setView] = useState<View>({ kind: 'home' });
+  const [showGallery, setShowGallery] = useState(false);
   const initialized = useRef(false);
 
   useEffect(() => { void hydrate(); }, [hydrate]);
@@ -123,6 +125,7 @@ export default function App() {
         </div>
         <div className="header-actions">
           <button onClick={() => void syncNow()} title="حفظ">تحديث</button>
+          <button onClick={() => setShowGallery(true)} title="معرض الصور">معرض الصور</button>
           <button onClick={() => openMenu('settings')} title="الإعدادات">إعدادات</button>
         </div>
       </header>
@@ -146,6 +149,7 @@ export default function App() {
       )}
       {menu === 'export' && <ExportMenu onClose={closeMenu} />}
       {menu === 'restore' && <RestoreDialog onClose={closeMenu} />}
+      {showGallery && <PhotoGallery docs={data.docs || []} tabs={data.tabs} onClose={() => setShowGallery(false)} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
