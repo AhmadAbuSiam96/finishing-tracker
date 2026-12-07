@@ -79,6 +79,7 @@ export function TabView({ tabId }: Props) {
   const [section, setSection] = useState<'money' | 'photos'>('money');
   const [addingPhotos, setAddingPhotos] = useState(false);
   const [previewId, setPreviewId] = useState<string | null>(null);
+  const [showGallery, setShowGallery] = useState(false);
 
   useEffect(() => {
     setEditingName(false);
@@ -90,14 +91,24 @@ export function TabView({ tabId }: Props) {
   const docs = (data.docs || [])
     .filter((d) => d.tabId === tab.id)
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
-  const previewDoc = previewId ? docs.find((d) => d.id === previewId) ?? null : null;
+  const tabNameById = new Map(data.tabs.map((t) => [t.id, t.name]));
+  const allDocs = (data.docs || [])
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
+    .map((d) => ({ ...d, tabName: tabNameById.get(d.tabId) || 'تشطيب' }));
+  const previewSource = allDocs.find((d) => d.id === previewId) ?? docs.map((d) => ({ ...d, tabName: tab.name })).find((d) => d.id === previewId) ?? null;
 
   useEffect(() => {
-    if (!previewDoc) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPreviewId(null); };
+    if (!previewSource && !showGallery) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (previewSource) setPreviewId(null);
+        else setShowGallery(false);
+      }
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [previewDoc?.id]);
+  }, [previewSource?.id, showGallery]);
 
   function startRename() {
     if (!tab) return;
@@ -113,8 +124,9 @@ export function TabView({ tabId }: Props) {
     setEditingName(false);
   }
 
-  function downloadName(date: string) {
-    return `photo-${date || 'doc'}.jpg`;
+  function downloadName(date: string, name?: string) {
+    const safe = (name || 'photo').replace(/[\\/:*?"<>|]+/g, '-').trim() || 'photo';
+    return `${safe}-${date || 'doc'}.jpg`;
   }
 
   return (
@@ -209,31 +221,34 @@ export function TabView({ tabId }: Props) {
         <div className="photo-gallery">
           <div className="gallery-toolbar">
             <p className="muted">توثيق صور مستقل (تاريخ + ملاحظة + صورة).</p>
-            <label className={`ghost doc-add${addingPhotos ? ' disabled' : ''}`}>
-              {addingPhotos ? 'جارٍ الإضافة...' : 'إضافة صورة'}
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                disabled={addingPhotos}
-                onChange={async (e) => {
-                  const files = Array.from(e.target.files ?? []);
-                  if (!files.length) return;
-                  setAddingPhotos(true);
-                  try {
-                    for (const file of files) {
-                      try {
-                        const dataUrl = await fileToDataUrl(file);
-                        addDoc(tab.id, dataUrl);
-                      } catch { /* skip broken file */ }
+            <div className="gallery-toolbar-actions">
+              <button type="button" className="ghost" onClick={() => setShowGallery(true)}>معرض الصور ({allDocs.length})</button>
+              <label className={`ghost doc-add${addingPhotos ? ' disabled' : ''}`}>
+                {addingPhotos ? 'جارٍ الإضافة...' : 'إضافة صورة'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  disabled={addingPhotos}
+                  onChange={async (e) => {
+                    const files = Array.from(e.target.files ?? []);
+                    if (!files.length) return;
+                    setAddingPhotos(true);
+                    try {
+                      for (const file of files) {
+                        try {
+                          const dataUrl = await fileToDataUrl(file);
+                          addDoc(tab.id, dataUrl);
+                        } catch { /* skip broken file */ }
+                      }
+                    } finally {
+                      setAddingPhotos(false);
+                      e.target.value = '';
                     }
-                  } finally {
-                    setAddingPhotos(false);
-                    e.target.value = '';
-                  }
-                }}
-              />
-            </label>
+                  }}
+                />
+              </label>
+            </div>
           </div>
 
           {docs.length === 0 ? (
@@ -246,6 +261,10 @@ export function TabView({ tabId }: Props) {
                     <img src={doc.dataUrl} alt="صورة توثيق" className="doc-thumb" loading="lazy" />
                   </button>
                   <div className="doc-meta">
+                    <div className="doc-labels">
+                      <span className="doc-pill">{tab.name}</span>
+                      <span className="doc-pill muted-pill">{formatDate(doc.date)}</span>
+                    </div>
                     <DateField
                       label="تاريخ الصورة"
                       value={doc.date || todayISO()}
@@ -261,7 +280,7 @@ export function TabView({ tabId }: Props) {
                       onChange={(e) => updateDoc(doc.id, { note: e.target.value })}
                     />
                     <div className="doc-actions">
-                      <a className="icon-btn doc-action-btn" href={doc.dataUrl} download={downloadName(doc.date)} title="تنزيل" onClick={(e) => e.stopPropagation()}>تنزيل</a>
+                      <a className="icon-btn doc-action-btn" href={doc.dataUrl} download={downloadName(doc.date, tab.name)} title="تنزيل" onClick={(e) => e.stopPropagation()}>تنزيل</a>
                       <button
                         type="button"
                         className="icon-btn danger"
@@ -277,21 +296,55 @@ export function TabView({ tabId }: Props) {
             </div>
           )}
 
-          {previewDoc && (
+          {showGallery && !previewSource && (
+            <div className="lightbox" role="dialog" aria-modal="true" aria-label="معرض الصور" onClick={() => setShowGallery(false)}>
+              <div className="lightbox-card gallery-modal" onClick={(e) => e.stopPropagation()}>
+                <div className="lightbox-bar">
+                  <div className="lightbox-meta">
+                    <strong>معرض الصور</strong>
+                    <span className="muted">{allDocs.length} صورة</span>
+                  </div>
+                  <div className="lightbox-actions">
+                    <button type="button" className="ghost lightbox-btn" onClick={() => setShowGallery(false)}>إغلاق</button>
+                  </div>
+                </div>
+                <div className="gallery-grid-wrap">
+                  {allDocs.length === 0 ? (
+                    <p className="empty">لا توجد صور بعد.</p>
+                  ) : (
+                    <div className="gallery-grid">
+                      {allDocs.map((doc) => (
+                        <button type="button" className="gallery-card" key={doc.id} onClick={() => setPreviewId(doc.id)}>
+                          <img src={doc.dataUrl} alt={`${doc.tabName} - ${formatDate(doc.date)}`} className="gallery-card-img" loading="lazy" />
+                          <span className="gallery-card-meta">
+                            <span className="gallery-card-tab">{doc.tabName}</span>
+                            <span className="gallery-card-date">{formatDate(doc.date)}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {previewSource && (
             <div className="lightbox" role="dialog" aria-modal="true" aria-label="عرض الصورة" onClick={() => setPreviewId(null)}>
               <div className="lightbox-card" onClick={(e) => e.stopPropagation()}>
                 <div className="lightbox-bar">
                   <div className="lightbox-meta">
-                    <strong>{formatDate(previewDoc.date)}</strong>
-                    {previewDoc.note ? <span className="muted lightbox-note">{previewDoc.note}</span> : null}
+                    <strong>{previewSource.tabName}</strong>
+                    <span>{formatDate(previewSource.date)}</span>
+                    {previewSource.note ? <span className="muted lightbox-note">{previewSource.note}</span> : null}
                   </div>
                   <div className="lightbox-actions">
-                    <a className="ghost lightbox-btn" href={previewDoc.dataUrl} download={downloadName(previewDoc.date)}>تنزيل</a>
+                    <a className="ghost lightbox-btn" href={previewSource.dataUrl} download={downloadName(previewSource.date, previewSource.tabName)}>تنزيل</a>
                     <button type="button" className="ghost lightbox-btn" onClick={() => setPreviewId(null)}>إغلاق</button>
                   </div>
                 </div>
                 <div className="lightbox-body">
-                  <img src={previewDoc.dataUrl} alt="صورة توثيق" className="lightbox-img" />
+                  <img src={previewSource.dataUrl} alt="صورة توثيق" className="lightbox-img" />
                 </div>
               </div>
             </div>
