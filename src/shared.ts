@@ -81,7 +81,7 @@ export function stableStringify(value: unknown): string {
   return JSON.stringify(walk(value));
 }
 
-/** Shared part only; per-device settings (theme, â€¦) are never sent back. */
+/** Shared part only; per-device settings (theme, ...) are never sent back. */
 export function sharedSignature(data: AppData): string {
   return stableStringify({
     tabs: data.tabs,
@@ -341,7 +341,7 @@ export function scheduleSharedPush(delay = PUSH_DELAY): void {
   }, delay);
 }
 
-/** Push right away (used by Â«Ù…Ø²Ø§Ù…Ù†Ø©Â» and by tests). */
+/** Push right away (used by sync and by tests). */
 export async function flushShared(): Promise<boolean> {
   if (pushTimer) {
     clearTimeout(pushTimer);

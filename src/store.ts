@@ -105,12 +105,12 @@ export const useStore = create<StoreState>((set, get) => {
       const id = uid();
       const tab: Tab = {
         id,
-        name: `ØªØ´Ø·ÙŠØ¨ ${order + 1}`,
+        name: '\u062a\u0634\u0637\u064a\u0628 \u062c\u062f\u064a\u062f',
         color: '#2563eb',
         icon: '',
         order,
         kind: 'normal',
-        fieldLabels: { date: 'ØªØ§Ø±ÙŠØ®', cost: 'Ù…Ø¨Ù„Øº', note: 'Ù…Ù„Ø§Ø­Ø¸Ø©' },
+        fieldLabels: { date: '\u062a\u0627\u0631\u064a\u062e', cost: '\u0645\u0628\u0644\u063a', note: '\u0645\u0644\u0627\u062d\u0638\u0629' },
         extraFields: [],
         updatedAt: new Date().toISOString(),
       };
@@ -349,10 +349,10 @@ export const useStore = create<StoreState>((set, get) => {
       const message = getSyncStatus().message;
       set({
         toast: ok
-          ? message || 'ØªÙ… Ø§Ù„Ø­ÙØ¸'
+          ? message || '\u062a\u0645 \u0627\u0644\u062d\u0641\u0638'
           : shared
-            ? 'ØªÙ…Øª Ø§Ù„Ù…Ø²Ø§Ù…Ù†Ø© â€” Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø®Ø·Ø£'
-            : message || 'Ø®Ø·Ø£ â€” Ø¥Ø¹Ø§Ø¯Ø©',
+            ? '\u062a\u0645\u062a \u0627\u0644\u0645\u0632\u0627\u0645\u0646\u0629 \u2014 \u0627\u0644\u0628\u0631\u064a\u062f \u062e\u0637\u0623'
+            : message || '\u062e\u0637\u0623 \u2014 \u0625\u0639\u0627\u062f\u0629',
       });
       return ok || shared;
     },

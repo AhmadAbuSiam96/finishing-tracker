@@ -10,12 +10,24 @@ interface Props {
 
 export function PhotoGallery({ docs, tabs, onClose }: Props) {
   const [previewId, setPreviewId] = useState<string | null>(null);
+  const [tabFilter, setTabFilter] = useState('all');
+  const [q, setQ] = useState('');
   const tabNameById = new Map(tabs.map((t) => [t.id, t.name]));
   const allDocs = docs
     .slice()
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
     .map((d) => ({ ...d, tabName: tabNameById.get(d.tabId) || '\u062a\u0634\u0637\u064a\u0628' }));
-  const preview = previewId ? allDocs.find((d) => d.id === previewId) ?? null : null;
+  const tabOptions = tabs.filter((t) => allDocs.some((d) => d.tabId === t.id));
+  const filtered = allDocs.filter((d) => {
+    if (tabFilter !== 'all' && d.tabId !== tabFilter) return false;
+    if (q.trim()) {
+      const needle = q.trim().toLowerCase();
+      const hay = `${d.note || ''} ${d.tabName || ''}`.toLowerCase();
+      if (!hay.includes(needle)) return false;
+    }
+    return true;
+  });
+  const preview = previewId ? filtered.find((d) => d.id === previewId) ?? allDocs.find((d) => d.id === previewId) ?? null : null;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -29,7 +41,7 @@ export function PhotoGallery({ docs, tabs, onClose }: Props) {
   }, [preview, onClose]);
 
   function downloadName(date: string, name?: string) {
-    const safe = (name || 'photo').replace(/[\\/:*?"<>|]+/g, '-').trim() || 'photo';
+    const safe = (name || 'photo').replace(/[\\\/:*?"<>|]+/g, '-').trim() || 'photo';
     return `${safe}-${date || 'doc'}.jpg`;
   }
 
@@ -47,7 +59,7 @@ export function PhotoGallery({ docs, tabs, onClose }: Props) {
             ) : (
               <>
                 <strong>\u0645\u0639\u0631\u0636 \u0627\u0644\u0635\u0648\u0631</strong>
-                <span className="muted">{allDocs.length} \u0635\u0648\u0631\u0629</span>
+                <span className="muted">{filtered.length} / {allDocs.length} \u0635\u0648\u0631\u0629</span>
               </>
             )}
           </div>
@@ -69,11 +81,36 @@ export function PhotoGallery({ docs, tabs, onClose }: Props) {
           </div>
         ) : (
           <div className="gallery-grid-wrap">
-            {allDocs.length === 0 ? (
-              <p className="empty">\u0644\u0627 \u062a\u0648\u062c\u062f \u0635\u0648\u0631 \u0628\u0639\u062f.</p>
+            <div className="gallery-filters">
+              <label className="gallery-filter">
+                <span>\u0627\u0644\u062a\u0634\u0637\u064a\u0628</span>
+                <select value={tabFilter} onChange={(e) => setTabFilter(e.target.value)} aria-label="\u0641\u0644\u062a\u0631\u0629 \u062d\u0633\u0628 \u0627\u0644\u062a\u0634\u0637\u064a\u0628">
+                  <option value="all">\u0627\u0644\u0643\u0644</option>
+                  {tabOptions.map((t) => (
+                    <option key={t.id} value={t.id}>{t.name}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="gallery-filter gallery-filter-grow">
+                <span>\u0628\u062d\u062b</span>
+                <input
+                  type="text"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder="\u0628\u062d\u062b \u0628\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0629 \u0623\u0648 \u0627\u0644\u0627\u0633\u0645..."
+                  aria-label="\u0628\u062d\u062b \u0641\u064a \u0627\u0644\u0635\u0648\u0631"
+                />
+              </label>
+              {(tabFilter !== 'all' || q.trim()) && (
+                <button type="button" className="ghost gallery-filter-clear" onClick={() => { setTabFilter('all'); setQ(''); }}>\u0645\u0633\u062d</button>
+              )}
+            </div>
+
+            {filtered.length === 0 ? (
+              <p className="empty">{allDocs.length === 0 ? '\u0644\u0627 \u062a\u0648\u062c\u062f \u0635\u0648\u0631 \u0628\u0639\u062f.' : '\u0644\u0627 \u062a\u0648\u062c\u062f \u0646\u062a\u0627\u0626\u062c \u0645\u0637\u0627\u0628\u0642\u0629 \u0644\u0644\u0641\u0644\u062a\u0631.'}</p>
             ) : (
               <div className="gallery-grid">
-                {allDocs.map((doc) => (
+                {filtered.map((doc) => (
                   <button type="button" className="gallery-card" key={doc.id} onClick={() => setPreviewId(doc.id)}>
                     <img src={doc.dataUrl} alt={`${doc.tabName} - ${formatDate(doc.date)}`} className="gallery-card-img" loading="lazy" />
                     <span className="gallery-card-meta">

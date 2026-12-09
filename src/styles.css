@@ -575,3 +575,13 @@ button:disabled:hover { background: var(--surface); border-color: var(--border);
   .gallery-toolbar-actions { width: 100%; }
   .gallery-toolbar-actions > * { flex: 1 1 auto; justify-content: center; }
 }
+.gallery-filters { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 12px; }
+.gallery-filter { display: flex; flex-direction: column; gap: 4px; min-width: 160px; font-size: 13px; color: var(--muted, #64748b); }
+.gallery-filter span { font-weight: 600; }
+.gallery-filter select, .gallery-filter input { min-height: 40px; padding: 8px 10px; border: 1px solid var(--line, #e5e7eb); border-radius: 10px; background: #fff; color: var(--ink, #0f172a); font: inherit; }
+.gallery-filter-grow { flex: 1 1 220px; min-width: 180px; }
+.gallery-filter-clear { min-height: 40px; align-self: flex-end; }
+@media (max-width: 560px) {
+  .gallery-filter, .gallery-filter-grow { min-width: 0; flex: 1 1 100%; }
+  .gallery-filter-clear { width: 100%; }
+}
