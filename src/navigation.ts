@@ -1,4 +1,4 @@
-export type MenuName = 'settings' | 'export' | 'restore';
+export type MenuName = 'settings' | 'export' | 'restore' | 'gallery';
 
 export type View =
   | { kind: 'home' }
@@ -15,7 +15,7 @@ export interface NavState {
 export function parseView(hash: string): View {
   const value = hash.replace(/^#\/?/, '');
   if (!value) return { kind: 'home' };
-  if (value === 'settings' || value === 'export' || value === 'restore') {
+  if (value === 'settings' || value === 'export' || value === 'restore' || value === 'gallery') {
     return { kind: 'menu', menu: value };
   }
   if (value.startsWith('tab/')) {
