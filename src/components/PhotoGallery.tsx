@@ -8,16 +8,23 @@ interface Props {
   onClose: () => void;
 }
 
+type SortKey = 'newest' | 'oldest' | 'tab';
+
 export function PhotoGallery({ docs, tabs, onClose }: Props) {
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [tabFilter, setTabFilter] = useState('all');
   const [q, setQ] = useState('');
+  const [sort, setSort] = useState<SortKey>('newest');
   const tabNameById = new Map(tabs.map((t) => [t.id, t.name]));
-  const allDocs = docs
+  const mapped = docs
     .slice()
-    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
-    .map((d) => ({ ...d, tabName: tabNameById.get(d.tabId) || '\u062a\u0634\u0637\u064a\u0628' }));
-  const tabOptions = tabs.filter((t) => allDocs.some((d) => d.tabId === t.id));
+    .map((d) => ({ ...d, tabName: tabNameById.get(d.tabId) || 'تشطيب' }));
+  const allDocs = mapped.slice().sort((a, b) => {
+    if (sort === 'oldest') return a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt);
+    if (sort === 'tab') return a.tabName.localeCompare(b.tabName, 'ar') || b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt);
+    return b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt);
+  });
+  const tabOptions = tabs.filter((t) => mapped.some((d) => d.tabId === t.id));
   const filtered = allDocs.filter((d) => {
     if (tabFilter !== 'all' && d.tabId !== tabFilter) return false;
     if (q.trim()) {
@@ -41,12 +48,12 @@ export function PhotoGallery({ docs, tabs, onClose }: Props) {
   }, [preview, onClose]);
 
   function downloadName(date: string, name?: string) {
-    const safe = (name || 'photo').replace(/[\\\/:*?"<>|]+/g, '-').trim() || 'photo';
+    const safe = (name || 'photo').replace(/[\\/:*?"<>|]+/g, '-').trim() || 'photo';
     return `${safe}-${date || 'doc'}.jpg`;
   }
 
   return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label="\u0645\u0639\u0631\u0636 \u0627\u0644\u0635\u0648\u0631" onClick={() => (preview ? setPreviewId(null) : onClose())}>
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label="معرض الصور" onClick={() => (preview ? setPreviewId(null) : onClose())}>
       <div className={`lightbox-card ${preview ? '' : 'gallery-modal'}`} onClick={(e) => e.stopPropagation()}>
         <div className="lightbox-bar">
           <div className="lightbox-meta">
@@ -58,56 +65,64 @@ export function PhotoGallery({ docs, tabs, onClose }: Props) {
               </>
             ) : (
               <>
-                <strong>\u0645\u0639\u0631\u0636 \u0627\u0644\u0635\u0648\u0631</strong>
-                <span className="muted">{filtered.length} / {allDocs.length} \u0635\u0648\u0631\u0629</span>
+                <strong>معرض الصور</strong>
+                <span className="muted">{filtered.length} / {allDocs.length} صورة</span>
               </>
             )}
           </div>
           <div className="lightbox-actions">
             {preview ? (
               <>
-                <a className="ghost lightbox-btn" href={preview.dataUrl} download={downloadName(preview.date, preview.tabName)}>\u062a\u0646\u0632\u064a\u0644</a>
-                <button type="button" className="ghost lightbox-btn" onClick={() => setPreviewId(null)}>\u0631\u062c\u0648\u0639</button>
+                <a className="ghost lightbox-btn" href={preview.dataUrl} download={downloadName(preview.date, preview.tabName)}>تنزيل</a>
+                <button type="button" className="ghost lightbox-btn" onClick={() => setPreviewId(null)}>رجوع</button>
               </>
             ) : (
-              <button type="button" className="ghost lightbox-btn" onClick={onClose}>\u0625\u063a\u0644\u0627\u0642</button>
+              <button type="button" className="ghost lightbox-btn" onClick={onClose}>إغلاق</button>
             )}
           </div>
         </div>
 
         {preview ? (
           <div className="lightbox-body">
-            <img src={preview.dataUrl} alt="\u0635\u0648\u0631\u0629 \u062a\u0648\u062b\u064a\u0642" className="lightbox-img" />
+            <img src={preview.dataUrl} alt="صورة توثيق" className="lightbox-img" />
           </div>
         ) : (
           <div className="gallery-grid-wrap">
             <div className="gallery-filters">
               <label className="gallery-filter">
-                <span>\u0627\u0644\u062a\u0634\u0637\u064a\u0628</span>
-                <select value={tabFilter} onChange={(e) => setTabFilter(e.target.value)} aria-label="\u0641\u0644\u062a\u0631\u0629 \u062d\u0633\u0628 \u0627\u0644\u062a\u0634\u0637\u064a\u0628">
-                  <option value="all">\u0627\u0644\u0643\u0644</option>
+                <span>التشطيب</span>
+                <select value={tabFilter} onChange={(e) => setTabFilter(e.target.value)} aria-label="فلترة حسب التشطيب">
+                  <option value="all">الكل</option>
                   {tabOptions.map((t) => (
                     <option key={t.id} value={t.id}>{t.name}</option>
                   ))}
                 </select>
               </label>
+              <label className="gallery-filter">
+                <span>الترتيب</span>
+                <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="ترتيب الصور">
+                  <option value="newest">الأحدث أولاً</option>
+                  <option value="oldest">الأقدم أولاً</option>
+                  <option value="tab">حسب التشطيب</option>
+                </select>
+              </label>
               <label className="gallery-filter gallery-filter-grow">
-                <span>\u0628\u062d\u062b</span>
+                <span>بحث</span>
                 <input
                   type="text"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder="\u0628\u062d\u062b \u0628\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0629 \u0623\u0648 \u0627\u0644\u0627\u0633\u0645..."
-                  aria-label="\u0628\u062d\u062b \u0641\u064a \u0627\u0644\u0635\u0648\u0631"
+                  placeholder="بحث بالملاحظة أو الاسم..."
+                  aria-label="بحث في الصور"
                 />
               </label>
-              {(tabFilter !== 'all' || q.trim()) && (
-                <button type="button" className="ghost gallery-filter-clear" onClick={() => { setTabFilter('all'); setQ(''); }}>\u0645\u0633\u062d</button>
+              {(tabFilter !== 'all' || q.trim() || sort !== 'newest') && (
+                <button type="button" className="ghost gallery-filter-clear" onClick={() => { setTabFilter('all'); setQ(''); setSort('newest'); }}>مسح</button>
               )}
             </div>
 
             {filtered.length === 0 ? (
-              <p className="empty">{allDocs.length === 0 ? '\u0644\u0627 \u062a\u0648\u062c\u062f \u0635\u0648\u0631 \u0628\u0639\u062f.' : '\u0644\u0627 \u062a\u0648\u062c\u062f \u0646\u062a\u0627\u0626\u062c \u0645\u0637\u0627\u0628\u0642\u0629 \u0644\u0644\u0641\u0644\u062a\u0631.'}</p>
+              <p className="empty">{allDocs.length === 0 ? 'لا توجد صور بعد.' : 'لا توجد نتائج مطابقة للفلتر.'}</p>
             ) : (
               <div className="gallery-grid">
                 {filtered.map((doc) => (
