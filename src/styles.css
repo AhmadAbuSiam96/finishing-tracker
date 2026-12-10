@@ -585,3 +585,13 @@ button:disabled:hover { background: var(--surface); border-color: var(--border);
   .gallery-filter, .gallery-filter-grow { min-width: 0; flex: 1 1 100%; }
   .gallery-filter-clear { width: 100%; }
 }
+.app-header .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 260px; }
+.app-header .brand h1 { margin: 0; }
+.header-actions { margin-inline-start: auto; align-items: center; }
+.header-actions .icon-action { width: 48px; min-width: 48px; height: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; }
+.header-actions .icon-action svg { display: block; }
+@media (max-width: 560px) {
+  .app-header { align-items: flex-start; }
+  .header-actions { width: auto; margin-inline-start: auto; }
+  .header-actions .icon-action { width: 44px; min-width: 44px; height: 44px; }
+}
