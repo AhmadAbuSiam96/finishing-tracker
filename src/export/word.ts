@@ -52,18 +52,18 @@ async function imageSize(dataUrl: string): Promise<{ width: number; height: numb
 export async function exportWord(data: AppData): Promise<void> {
   const children: Array<Paragraph | Table> = [];
   children.push(p(REPORT_TITLE, true, 32));
-  children.push(p(`?????: ${formatDate(new Date().toISOString().slice(0, 10))}`));
-  children.push(p('????', true, 28));
+  children.push(p(`تاريخ: ${formatDate(new Date().toISOString().slice(0, 10))}`));
+  children.push(p('ملخص', true, 28));
   children.push(table([
-    ['?????', '??????'],
-    ['???????', formatMoney(regularCost(data))],
-    ['????', formatMoney(aliSentTotal(data))],
-    ['????', formatMoney(aliBalance(data))],
-    ['????????', formatMoney(grandTotal(data))],
+    ['البند', 'القيمة'],
+    ['تشطيبات', formatMoney(regularCost(data))],
+    ['مرسل للمتعهد', formatMoney(aliSentTotal(data))],
+    ['رصيد', formatMoney(aliBalance(data))],
+    ['الإجمالي', formatMoney(grandTotal(data))],
   ]));
-  children.push(p('?????????', true, 28));
+  children.push(p('التشطيبات', true, 28));
   children.push(table([
-    ['???????', '???', '?????'],
+    ['التشطيب', 'عدد', 'مجموع'],
     ...overviewRows(data).map((r) => [r.name, String(r.count), formatMoney(r.total)]),
   ]));
 
@@ -75,13 +75,13 @@ export async function exportWord(data: AppData): Promise<void> {
         .filter((i) => i.tabId === tab.id)
         .sort((a, b) => (a.date < b.date ? -1 : 1))
         .map((i) => [formatDate(i.date), formatMoney(i.cost), i.note, ...tab.extraFields.map((f) => i.extras[f.id] || '')]),
-      ['????????', formatMoney(tabTotal(data.items, tab.id)), '', ...tab.extraFields.map(() => '')],
+      ['الإجمالي', formatMoney(tabTotal(data.items, tab.id)), '', ...tab.extraFields.map(() => '')],
     ]));
   }
 
   const docs = (data.docs || []).slice().sort((a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt));
   if (docs.length) {
-    children.push(p('????? / ???????', true, 28));
+    children.push(p('الصور / التوثيق', true, 28));
     for (const tab of sortedTabs(data)) {
       const tabDocs = docs.filter((d) => d.tabId === tab.id);
       if (!tabDocs.length) continue;

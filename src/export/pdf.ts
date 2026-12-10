@@ -28,16 +28,16 @@ function reportHtml(data: AppData): string {
   const parts: string[] = [];
   parts.push('<div style="font-family:Tahoma,Arial,sans-serif;color:#0f172a;direction:rtl;text-align:right;">');
   parts.push(`<h1 style="font-size:22px;margin:0 0 6px;">${esc(REPORT_TITLE)}</h1>`);
-  parts.push(`<p style="font-size:12px;color:#475569;margin:0 0 14px;">?????: ${esc(formatDate(new Date().toISOString().slice(0, 10)))}</p>`);
-  parts.push('<h2 style="font-size:16px;margin:10px 0;">????</h2>');
-  parts.push(table(['?????', '??????'], [
-    ['???????', formatMoney(regularCost(data))],
-    ['????', formatMoney(aliSentTotal(data))],
-    ['????', formatMoney(aliBalance(data))],
-    ['????????', formatMoney(grandTotal(data))],
+  parts.push(`<p style="font-size:12px;color:#475569;margin:0 0 14px;">تاريخ: ${esc(formatDate(new Date().toISOString().slice(0, 10)))}</p>`);
+  parts.push('<h2 style="font-size:16px;margin:10px 0;">ملخص</h2>');
+  parts.push(table(['البند', 'القيمة'], [
+    ['تشطيبات', formatMoney(regularCost(data))],
+    ['مرسل للمتعهد', formatMoney(aliSentTotal(data))],
+    ['رصيد', formatMoney(aliBalance(data))],
+    ['الإجمالي', formatMoney(grandTotal(data))],
   ]));
-  parts.push('<h2 style="font-size:16px;margin:10px 0;">?????????</h2>');
-  parts.push(table(['???????', '???', '?????'], overviewRows(data).map((r) => [r.name, r.count, formatMoney(r.total)])));
+  parts.push('<h2 style="font-size:16px;margin:10px 0;">التشطيبات</h2>');
+  parts.push(table(['التشطيب', 'عدد', 'مجموع'], overviewRows(data).map((r) => [r.name, r.count, formatMoney(r.total)])));
   for (const tab of sortedTabs(data)) {
     parts.push(`<h2 style="font-size:16px;margin:14px 0 4px;color:${esc(tab.color)};">${esc(tab.name)}</h2>`);
     parts.push(table(
@@ -45,7 +45,7 @@ function reportHtml(data: AppData): string {
       [
         ...data.items.filter((i) => i.tabId === tab.id).sort((a, b) => (a.date < b.date ? -1 : 1))
           .map((i) => [formatDate(i.date), formatMoney(i.cost), i.note, ...tab.extraFields.map((f) => i.extras[f.id] || '')]),
-        ['????????', formatMoney(tabTotal(data.items, tab.id)), '', ...tab.extraFields.map(() => '')],
+        ['الإجمالي', formatMoney(tabTotal(data.items, tab.id)), '', ...tab.extraFields.map(() => '')],
       ],
     ));
   }
@@ -120,7 +120,7 @@ export async function exportPdf(data: AppData): Promise<void> {
     const tabNameById = new Map(data.tabs.map((t) => [t.id, t.name]));
     for (const doc of docs) {
       pdf.addPage();
-      const caption = [tabNameById.get(doc.tabId) || '?????', formatDate(doc.date), doc.note || ''].filter(Boolean).join(' - ');
+      const caption = [tabNameById.get(doc.tabId) || 'تشطيب', formatDate(doc.date), doc.note || ''].filter(Boolean).join(' - ');
       const capCanvas = await renderCaption(caption);
       const capH = Math.min(24, (capCanvas.height * contentW) / capCanvas.width);
       const capY = pageH - marginY - capH;
